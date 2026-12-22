@@ -1,0 +1,267 @@
+
+.section {
+  width: 100%;
+  padding: 20px 3.1% 25px;
+  background: #ffffff;
+}
+
+.container {
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+// Heading
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 13px;
+
+  h2 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 800;
+    color: #11142f;
+    letter-spacing: -0.4px;
+  }
+}
+
+.headingIcon {
+  display: flex;
+  align-items: center;
+  color: #6336d8;
+
+  svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+// Exam Grid
+
+.examGrid {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.examCard {
+  min-width: 0;
+  min-height: 56px;
+  padding: 8px 10px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  border: 1px solid #e0e2ef;
+  border-radius: 12px;
+
+  background: #ffffff;
+  text-decoration: none;
+  color: #171a30;
+
+  transition: all 0.2s ease;
+
+  svg {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: #b9a8f0;
+    box-shadow: 0 5px 13px rgba(64, 48, 125, 0.08);
+  }
+}
+
+.examName {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  font-size: 13px;
+  font-weight: 750;
+  white-space: nowrap;
+
+  small {
+    margin-top: 2px;
+    font-size: 9px;
+    font-weight: 600;
+  }
+}
+
+// Individual colors
+
+.upsc svg {
+  color: #4c5159;
+}
+
+.ssc svg {
+  color: #bd313d;
+}
+
+.banking svg {
+  color: #1471b9;
+}
+
+.railway svg {
+  color: #b72c35;
+}
+
+.state svg {
+  color: #e39b19;
+}
+
+.defence svg {
+  color: #bd8b26;
+}
+
+.teaching svg {
+  color: #5798d9;
+}
+
+.cuet svg {
+  color: #6540d9;
+}
+
+.other svg {
+  color: #5935d3;
+}
+
+// Tablet
+
+@media (max-width: 1200px) {
+  .examGrid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .examCard {
+    min-height: 52px;
+  }
+}
+
+// Small Tablet
+
+@media (max-width: 768px) {
+  .section {
+    padding: 16px 18px 20px;
+  }
+
+  .heading {
+    margin-bottom: 11px;
+
+    h2 {
+      font-size: 18px;
+    }
+
+    svg {
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  .examGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .examCard {
+    min-height: 45px;
+    padding: 7px;
+    gap: 6px;
+    border-radius: 10px;
+
+    svg {
+      width: 19px;
+      height: 19px;
+    }
+  }
+
+  .examName {
+    font-size: 11px;
+
+    small {
+      font-size: 8px;
+    }
+  }
+}
+
+// Mobile
+
+@media (max-width: 480px) {
+  .section {
+    padding: 13px 11px 17px;
+  }
+
+  .heading {
+    gap: 7px;
+    margin-bottom: 9px;
+
+    h2 {
+      font-size: 16px;
+    }
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  .examGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .examCard {
+    min-height: 42px;
+    padding: 6px 9px;
+    justify-content: flex-start;
+    gap: 8px;
+    border-radius: 9px;
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  .examName {
+    font-size: 11px;
+
+    small {
+      font-size: 8px;
+    }
+  }
+}
+
+// Very Small Mobile
+
+@media (max-width: 360px) {
+  .section {
+    padding: 11px 9px 14px;
+  }
+
+  .examGrid {
+    gap: 6px;
+  }
+
+  .examCard {
+    min-height: 39px;
+    padding: 5px 7px;
+    gap: 6px;
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .examName {
+    font-size: 10px;
+  }
+}

@@ -1,0 +1,156 @@
+
+.quizFooter {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 25px;
+  background: #ffffff;
+  border: 1px solid #e9e5f5;
+  border-radius: 16px;
+  box-shadow: 0 5px 22px rgba(65, 35, 120, 0.035);
+}
+
+.footerInfo {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+
+  p {
+    margin: 0;
+    color: #827b91;
+    font-size: 12px;
+    line-height: 1.6;
+
+    span {
+      color: #a098ae;
+    }
+  }
+}
+
+.infoIcon {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #8050ce;
+  background: #f1ebfc;
+  border-radius: 10px;
+}
+
+.footerActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.exitButton,
+.submitButton,
+.nextButton {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 21px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.exitButton {
+  color: #777084;
+  background: #ffffff;
+  border: 1px solid #e6e1ed;
+
+  &:hover {
+    color: #d14c4c;
+    background: #fff5f4;
+    border-color: #efc6c3;
+  }
+}
+
+.submitButton {
+  color: #ffffff;
+  background: #8050d5;
+  border: 1px solid #8050d5;
+
+  &:hover:not(:disabled) {
+    background: #6938c0;
+    border-color: #6938c0;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px rgba(105, 56, 192, 0.2);
+  }
+
+  &:disabled {
+    color: #aaa2b8;
+    background: #eeeaf4;
+    border-color: #eeeaf4;
+    cursor: not-allowed;
+  }
+}
+
+.nextButton {
+  color: #ffffff;
+  background: linear-gradient(110deg, #7c3fd1, #a15ce4);
+  border: none;
+  box-shadow: 0 5px 14px rgba(124, 63, 209, 0.16);
+
+  &:hover {
+    background: linear-gradient(110deg, #6930bb, #8c48d0);
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(124, 63, 209, 0.23);
+  }
+}
+
+// Responsive
+
+@media (max-width: 768px) {
+  .quizFooter {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 18px;
+  }
+
+  .footerActions {
+    justify-content: space-between;
+  }
+
+  .exitButton,
+  .submitButton,
+  .nextButton {
+    flex: 1;
+  }
+}
+
+@media (max-width: 480px) {
+  .quizFooter {
+    padding: 15px;
+  }
+
+  .footerInfo {
+    align-items: flex-start;
+
+    p {
+      font-size: 11px;
+    }
+  }
+
+  .footerActions {
+    gap: 8px;
+  }
+
+  .exitButton,
+  .submitButton,
+  .nextButton {
+    min-height: 43px;
+    padding: 0 12px;
+    gap: 6px;
+    font-size: 11px;
+  }
+}

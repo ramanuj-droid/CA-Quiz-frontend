@@ -1,0 +1,175 @@
+
+.header {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 72px;
+  min-height: 72px;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+  border-bottom: 1px solid #e9e1f7;
+}
+
+.leftSection {
+  display: flex;
+  align-items: center;
+}
+
+.menuButton {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #211044;
+  cursor: pointer;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: #f3edff;
+  }
+}
+
+.rightSection {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.notificationButton {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #26134d;
+  cursor: pointer;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: #f3edff;
+  }
+}
+
+.notificationDot {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: #8625ed;
+}
+
+.divider {
+  width: 1px;
+  height: 35px;
+  background: #eee8f6;
+}
+
+.profileButton {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 4px 0;
+  border: none;
+  background: transparent;
+  color: #1d123b;
+  cursor: pointer;
+  text-align: left;
+}
+
+.avatar {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #8525ed, #6322c5);
+  color: #ffffff;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.profileInfo {
+  h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 750;
+  }
+
+  span {
+    display: block;
+    margin-top: 3px;
+    color: #706583;
+    font-size: 13px;
+    font-weight: 500;
+  }
+}
+
+.chevron {
+  margin-left: 5px;
+  color: #29174d;
+}
+
+@media (max-width: 768px) {
+  .header {
+    height: 65px;
+    min-height: 65px;
+    padding: 0 18px;
+  }
+
+  .rightSection {
+    gap: 13px;
+  }
+
+  .avatar {
+    width: 39px;
+    height: 39px;
+    font-size: 18px;
+  }
+
+  .profileInfo h3 {
+    font-size: 14px;
+  }
+
+  .profileInfo span {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .header {
+    padding: 0 12px;
+  }
+
+  .rightSection {
+    gap: 8px;
+  }
+
+  .divider {
+    height: 28px;
+  }
+
+  .profileButton {
+    gap: 8px;
+  }
+
+  .profileInfo {
+    display: none;
+  }
+
+  .chevron {
+    margin-left: 0;
+  }
+}

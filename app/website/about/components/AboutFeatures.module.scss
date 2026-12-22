@@ -1,0 +1,152 @@
+
+.featuresSection {
+  width: 100%;
+  padding: 25px 24px 45px;
+  background: #faf9ff;
+}
+
+.container {
+  max-width: 1450px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 0.85fr 1.4fr;
+  align-items: center;
+  gap: 35px;
+}
+
+.illustration {
+  width: 100%;
+  height: 310px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
+
+.content {
+  h2 {
+    font-size: 36px;
+    font-weight: 850;
+    line-height: 1.2;
+    color: #11113b;
+
+    span {
+      color: #6325ed;
+      font-style: italic;
+    }
+  }
+}
+
+.description {
+  max-width: 750px;
+  margin-top: 12px;
+  color: #35345f;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.featureGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.featureCard {
+  min-height: 115px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 8px;
+  text-align: center;
+  border: 1px solid #e3dcff;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 5px 14px rgba(79, 55, 180, 0.05);
+  color: #6325ed;
+  transition: 0.2s ease;
+
+  h3 {
+    max-width: 130px;
+    color: #17143d;
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 1.4;
+  }
+
+  &:hover {
+    transform: translateY(-4px);
+    border-color: #bca8ff;
+    box-shadow: 0 8px 18px rgba(99, 37, 237, 0.1);
+  }
+}
+
+@media (max-width: 1050px) {
+  .container {
+    grid-template-columns: 0.7fr 1.3fr;
+    gap: 20px;
+  }
+
+  .featureGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .content h2 {
+    font-size: 29px;
+  }
+
+  .illustration {
+    height: 260px;
+  }
+}
+
+@media (max-width: 650px) {
+  .featuresSection {
+    padding: 18px 14px 30px;
+  }
+
+  .container {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .illustration {
+    height: 190px;
+  }
+
+  .content h2 {
+    font-size: 26px;
+  }
+
+  .description {
+    font-size: 13px;
+    margin-top: 9px;
+  }
+
+  .featureGrid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 17px;
+  }
+
+  .featureCard {
+    min-height: 95px;
+    border-radius: 13px;
+
+    h3 {
+      font-size: 12px;
+    }
+
+    svg {
+      width: 26px;
+      height: 26px;
+    }
+  }
+}

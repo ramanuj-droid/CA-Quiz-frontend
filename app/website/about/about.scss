@@ -1,0 +1,13 @@
+
+.aboutPage {
+  width: 100%;
+  min-height: 100vh;
+  background: #faf9ff;
+  overflow: hidden;
+}
+
+@media (max-width: 650px) {
+  .aboutPage {
+    padding-bottom: 20px;
+  }
+}

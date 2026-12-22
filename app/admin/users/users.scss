@@ -1,0 +1,54 @@
+
+.supportPage {
+  width: 100%;
+  min-width: 0;
+
+  .adminPageHeading {
+    margin-bottom: 28px;
+
+    h1 {
+      margin: 0;
+      color: #171039;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.8px;
+    }
+
+    p {
+      margin-top: 7px;
+      color: #625878;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .supportPage {
+    .adminPageHeading {
+      margin-bottom: 22px;
+
+      h1 {
+        font-size: 25px;
+      }
+
+      p {
+        font-size: 14px;
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .supportPage {
+    .adminPageHeading {
+      h1 {
+        font-size: 23px;
+      }
+
+      p {
+        font-size: 13px;
+      }
+    }
+  }
+}

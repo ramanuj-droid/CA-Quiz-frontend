@@ -1,0 +1,335 @@
+
+.section {
+  width: 100%;
+  padding: 0 3.1% 28px;
+}
+
+.card {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 22px 28px 24px;
+  background: #ffffff;
+  border: 1px solid #e6e0ff;
+  border-radius: 18px;
+  box-shadow: 0 8px 25px rgba(65, 45, 130, 0.06);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+
+  h2 {
+    color: #11152f;
+    font-size: 24px;
+    font-weight: 800;
+  }
+}
+
+.headingIcon {
+  width: 32px;
+  height: 32px;
+  color: #713df0;
+  stroke-width: 2.5;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: 1.15fr 1.15fr 1fr 1.1fr 0.95fr;
+  align-items: end;
+  gap: 24px;
+}
+
+.field {
+  min-width: 0;
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 11px;
+    color: #171a30;
+    font-size: 14px;
+    font-weight: 750;
+
+    svg {
+      width: 21px;
+      height: 21px;
+      color: #713df0;
+      flex-shrink: 0;
+    }
+  }
+}
+
+.selectWrapper {
+  position: relative;
+
+  select {
+    width: 100%;
+    height: 48px;
+    padding: 0 38px 0 15px;
+    appearance: none;
+    border: 1px solid #e0e2ef;
+    border-radius: 12px;
+    outline: none;
+    background: #fff;
+    color: #171a30;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 7px rgba(30, 30, 70, 0.03);
+    transition: border-color 0.2s ease;
+
+    &:focus {
+      border-color: #8050f5;
+    }
+  }
+
+  > svg {
+    position: absolute;
+    top: 50%;
+    right: 13px;
+    width: 18px;
+    height: 18px;
+    color: #555b7b;
+    pointer-events: none;
+    transform: translateY(-50%);
+  }
+}
+
+.countSelector {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  height: 48px;
+  padding: 4px;
+  border: 1px solid #e0e2ef;
+  border-radius: 12px;
+  background: #fff;
+
+  button {
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: #171a30;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background: #f3efff;
+      color: #713df0;
+    }
+  }
+
+  .activeCount {
+    background: linear-gradient(135deg, #8955f6, #622be4);
+    color: #fff;
+    box-shadow: 0 3px 8px rgba(105, 55, 230, 0.2);
+
+    &:hover {
+      color: #fff;
+      background: linear-gradient(135deg, #8955f6, #622be4);
+    }
+  }
+}
+
+.startButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #8954f6, #6028e4);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 750;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 5px 12px rgba(105, 55, 230, 0.16);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 16px rgba(105, 55, 230, 0.24);
+  }
+}
+
+// Tablet
+@media (max-width: 1100px) {
+  .card {
+    padding: 20px;
+  }
+
+  .formGrid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .startButton {
+    align-self: end;
+  }
+}
+
+// Mobile
+@media (max-width: 700px) {
+  .section {
+    padding: 0 18px 20px;
+  }
+
+  .card {
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .heading {
+    gap: 9px;
+    margin-bottom: 18px;
+
+    h2 {
+      font-size: 19px;
+    }
+  }
+
+  .headingIcon {
+    width: 25px;
+    height: 25px;
+  }
+
+  .formGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 12px;
+  }
+
+  .field {
+    label {
+      gap: 6px;
+      margin-bottom: 8px;
+      font-size: 12px;
+
+      svg {
+        width: 17px;
+        height: 17px;
+      }
+    }
+  }
+
+  .selectWrapper select {
+    height: 39px;
+    padding-left: 10px;
+    font-size: 12px;
+  }
+
+  .countSelector {
+    height: 39px;
+
+    button {
+      font-size: 12px;
+    }
+  }
+
+  .startButton {
+    grid-column: 1 / -1;
+    height: 42px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+  .section {
+    padding: 0 11px 16px;
+  }
+
+  .card {
+    padding: 13px 11px;
+    border-radius: 12px;
+  }
+
+  .heading {
+    margin-bottom: 15px;
+
+    h2 {
+      font-size: 16px;
+    }
+  }
+
+  .headingIcon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .formGrid {
+    gap: 13px 9px;
+  }
+
+  .field {
+    label {
+      gap: 5px;
+      margin-bottom: 7px;
+      font-size: 10px;
+
+      svg {
+        width: 15px;
+        height: 15px;
+      }
+    }
+  }
+
+  .selectWrapper select {
+    height: 35px;
+    padding: 0 28px 0 9px;
+    border-radius: 8px;
+    font-size: 10px;
+  }
+
+  .selectWrapper > svg {
+    right: 8px;
+    width: 14px;
+    height: 14px;
+  }
+
+  .countSelector {
+    height: 35px;
+    padding: 3px;
+    border-radius: 8px;
+
+    button {
+      border-radius: 6px;
+      font-size: 10px;
+    }
+  }
+
+  .startButton {
+    height: 38px;
+    border-radius: 9px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  .section {
+    padding-right: 9px;
+    padding-left: 9px;
+  }
+
+  .card {
+    padding: 11px 9px;
+  }
+
+  .formGrid {
+    gap: 11px 7px;
+  }
+
+  .field label {
+    font-size: 9px;
+  }
+
+  .selectWrapper select {
+    font-size: 9px;
+  }
+}

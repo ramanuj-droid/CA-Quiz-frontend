@@ -1,0 +1,200 @@
+
+.supportPage {
+  min-height: 100vh;
+  padding: 55px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(120deg, #f8f6ff, #eeeaff);
+}
+
+.supportCard {
+  width: 100%;
+  max-width: 1090px;
+  padding: 35px 55px 45px;
+  border: 1px solid #e4dcff;
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 12px 35px rgba(99, 37, 237, 0.09);
+}
+
+.supportHeader {
+  text-align: center;
+  margin-bottom: 42px;
+
+  .supportBadge {
+    display: inline-block;
+    padding: 7px 23px;
+    border-radius: 30px;
+    background: #e8ddff;
+    color: #5420ce;
+    font-size: 15px;
+    font-weight: 750;
+  }
+
+  h1 {
+    margin-top: 14px;
+    font-size: clamp(35px, 4vw, 56px);
+    line-height: 1.15;
+    font-weight: 850;
+    letter-spacing: -1.8px;
+    color: #11113b;
+
+    span {
+      color: #6325ed;
+    }
+  }
+
+  p {
+    max-width: 760px;
+    margin: 15px auto 0;
+    color: #454267;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+}
+
+.supportForm {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 35px;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  label {
+    color: #11113b;
+    font-size: 17px;
+    font-weight: 750;
+
+    span {
+      color: #ef4444;
+    }
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    padding: 15px 18px;
+    border: 1.5px solid #c9bcff;
+    border-radius: 13px;
+    outline: none;
+    background: #fff;
+    color: #17143d;
+    font-family: inherit;
+    font-size: 16px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &::placeholder {
+      color: #85819f;
+    }
+
+    &:focus {
+      border-color: #6325ed;
+      box-shadow: 0 0 0 3px rgba(99, 37, 237, 0.1);
+    }
+  }
+
+  select {
+    cursor: pointer;
+  }
+
+  textarea {
+    min-height: 150px;
+    resize: vertical;
+  }
+}
+
+.submitButton {
+  width: 100%;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(100deg, #7025f0, #5915d5);
+  color: #fff;
+  font-size: 19px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(99, 37, 237, 0.25);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 700px) {
+  .supportPage {
+    padding: 25px 13px;
+    align-items: flex-start;
+  }
+
+  .supportCard {
+    padding: 28px 18px;
+    border-radius: 20px;
+  }
+
+  .supportHeader {
+    margin-bottom: 28px;
+
+    h1 {
+      font-size: 34px;
+      letter-spacing: -1px;
+    }
+
+    p {
+      font-size: 14px;
+    }
+  }
+
+  .supportForm {
+    gap: 19px;
+  }
+
+  .formGrid {
+    grid-template-columns: 1fr;
+    gap: 19px;
+  }
+
+  .formGroup {
+    gap: 8px;
+
+    label {
+      font-size: 14px;
+    }
+
+    input,
+    select,
+    textarea {
+      padding: 13px;
+      font-size: 14px;
+    }
+
+    textarea {
+      min-height: 130px;
+    }
+  }
+
+  .submitButton {
+    min-height: 50px;
+    font-size: 16px;
+  }
+}

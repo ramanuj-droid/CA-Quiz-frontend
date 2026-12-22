@@ -1,0 +1,36 @@
+
+.leaderPage {
+  width: 100%;
+  min-height: 100vh;
+  padding-bottom: 50px;
+  background: #faf9ff;
+  overflow: hidden;
+}
+
+.leaderContent {
+  width: 100%;
+  max-width: 1490px;
+  margin: 0 auto;
+  padding: 25px 22px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+@media (max-width: 900px) {
+  .leaderContent {
+    padding: 20px 16px 0;
+    gap: 18px;
+  }
+}
+
+@media (max-width: 600px) {
+  .leaderPage {
+    padding-bottom: 30px;
+  }
+
+  .leaderContent {
+    padding: 15px 12px 0;
+    gap: 14px;
+  }
+}

@@ -1,0 +1,198 @@
+
+"use client";
+
+import { useState } from "react";
+import {
+  Target,
+  GraduationCap,
+  Tag,
+  ChartNoAxesColumnIncreasing,
+  Layers3,
+  ChevronDown,
+  Play,
+} from "lucide-react";
+import styles from "./PracticeSetup.module.scss";
+
+export interface PracticeFilters {
+  exam: string;
+  topic: string;
+  difficulty: string;
+  questionCount: number;
+}
+
+interface PracticeSetupProps {
+  onStart?: (filters: PracticeFilters) => void;
+}
+
+const EXAMS = [
+  "All Exams",
+  "UPSC CSE",
+  "SSC CGL",
+  "SSC CHSL",
+  "IBPS PO",
+  "SBI PO",
+  "Railway RRB",
+  "State PSC",
+  "Defence",
+  "Teaching",
+  "CUET",
+];
+
+const TOPICS = [
+  "All Topics",
+  "National Affairs",
+  "International Affairs",
+  "Economy",
+  "Science & Technology",
+  "Sports",
+  "Awards & Honours",
+  "Appointments",
+  "Environment",
+  "Government Schemes",
+  "Important Days",
+];
+
+const DIFFICULTIES = [
+  "All Levels",
+  "Easy",
+  "Medium",
+  "Hard",
+];
+
+const QUESTION_COUNTS = [5, 10, 20, 50];
+
+export default function PracticeSetup({
+  onStart,
+}: PracticeSetupProps) {
+  const [exam, setExam] = useState("All Exams");
+  const [topic, setTopic] = useState("All Topics");
+  const [difficulty, setDifficulty] = useState("All Levels");
+  const [questionCount, setQuestionCount] = useState(10);
+
+  const handleStart = () => {
+    onStart?.({
+      exam,
+      topic,
+      difficulty,
+      questionCount,
+    });
+  };
+
+  return (
+    <section className={styles.section}>
+      <div className={styles.card}>
+        <div className={styles.heading}>
+          <Target className={styles.headingIcon} />
+          <h2>Practice Setup</h2>
+        </div>
+
+        <div className={styles.formGrid}>
+          {/* Exam */}
+          <div className={styles.field}>
+            <label htmlFor="practice-exam">
+              <GraduationCap />
+              Select Exam
+            </label>
+
+            <div className={styles.selectWrapper}>
+              <select
+                id="practice-exam"
+                value={exam}
+                onChange={(e) => setExam(e.target.value)}
+              >
+                {EXAMS.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown />
+            </div>
+          </div>
+
+          {/* Topic */}
+          <div className={styles.field}>
+            <label htmlFor="practice-topic">
+              <Tag />
+              Topic / Category
+            </label>
+
+            <div className={styles.selectWrapper}>
+              <select
+                id="practice-topic"
+                value={topic}
+                onChange={(e) => setTopic(e.target.value)}
+              >
+                {TOPICS.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown />
+            </div>
+          </div>
+
+          {/* Difficulty */}
+          <div className={styles.field}>
+            <label htmlFor="practice-difficulty">
+              <ChartNoAxesColumnIncreasing />
+              Difficulty
+            </label>
+
+            <div className={styles.selectWrapper}>
+              <select
+                id="practice-difficulty"
+                value={difficulty}
+                onChange={(e) => setDifficulty(e.target.value)}
+              >
+                {DIFFICULTIES.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown />
+            </div>
+          </div>
+
+          {/* Question Count */}
+          <div className={styles.field}>
+            <label>
+              <Layers3 />
+              No. of Questions
+            </label>
+
+            <div className={styles.countSelector}>
+              {QUESTION_COUNTS.map((count) => (
+                <button
+                  key={count}
+                  type="button"
+                  className={
+                    questionCount === count
+                      ? styles.activeCount
+                      : ""
+                  }
+                  onClick={() => setQuestionCount(count)}
+                  aria-pressed={questionCount === count}
+                >
+                  {count}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Start */}
+          <button
+            type="button"
+            className={styles.startButton}
+            onClick={handleStart}
+          >
+            <Play size={18} fill="currentColor" />
+            Start Practice
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}

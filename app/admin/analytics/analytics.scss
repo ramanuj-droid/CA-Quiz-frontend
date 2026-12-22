@@ -1,0 +1,60 @@
+
+.adminPlaceholder {
+  min-height: 65vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 30px 20px;
+
+  .placeholderIcon {
+    width: 85px;
+    height: 85px;
+    display: grid;
+    place-items: center;
+    border-radius: 24px;
+    background: #eee5ff;
+    font-size: 38px;
+    margin-bottom: 22px;
+  }
+
+  h1 {
+    margin: 0;
+    color: #211044;
+    font-size: 30px;
+    font-weight: 800;
+  }
+
+  p {
+    max-width: 450px;
+    margin-top: 12px;
+    color: #756a88;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .comingSoon {
+    margin-top: 24px;
+    padding: 9px 20px;
+    border-radius: 30px;
+    background: #eee5ff;
+    color: #7625d7;
+    font-size: 13px;
+    font-weight: 700;
+  }
+}
+
+@media (max-width: 480px) {
+  .adminPlaceholder {
+    min-height: 55vh;
+
+    h1 {
+      font-size: 25px;
+    }
+
+    p {
+      font-size: 13px;
+    }
+  }
+}
