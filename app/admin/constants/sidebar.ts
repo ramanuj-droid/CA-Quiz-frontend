@@ -1,39 +1,55 @@
 
+import type { LucideIcon } from "lucide-react";
+import {
+  LayoutDashboard,
+  Users,
+  ChartNoAxesColumnIncreasing,
+  Headset,
+  PanelsTopLeft,
+  CircleUserRound,
+  Settings,
+} from "lucide-react";
+
 export interface SidebarItem {
   label: string;
   href: string;
-  icon: string;
+  icon: LucideIcon;
 }
 
 export const SIDEBAR_ITEMS: SidebarItem[] = [
   {
     label: "Dashboard",
     href: "/admin",
-    icon: "LayoutDashboard",
+    icon: LayoutDashboard,
   },
   {
     label: "Users",
     href: "/admin/users",
-    icon: "Users",
+    icon: Users,
   },
   {
     label: "Analytics",
     href: "/admin/analytics",
-    icon: "ChartNoAxesColumnIncreasing",
+    icon: ChartNoAxesColumnIncreasing,
   },
   {
     label: "Support",
     href: "/admin/support",
-    icon: "MessageSquare",
+    icon: Headset,
   },
   {
     label: "Brand Website",
     href: "/admin/cms",
-    icon: "MessageSquare",
+    icon: PanelsTopLeft,
+  },
+  {
+    label: "Profile",
+    href: "/admin/profile",
+    icon: CircleUserRound,
   },
   {
     label: "Settings",
     href: "/admin/settings",
-    icon: "Settings",
+    icon: Settings,
   },
 ];

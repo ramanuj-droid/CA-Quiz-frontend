@@ -1,0 +1,312 @@
+
+.overviewSection {
+  width: 100%;
+  min-width: 0;
+  color: #17172f;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 22px;
+
+  h1 {
+    margin: 7px 0;
+    font-size: 28px;
+    font-weight: 750;
+    letter-spacing: -0.8px;
+  }
+
+  p {
+    margin: 0;
+    color: #77788d;
+    font-size: 13px;
+  }
+}
+
+.eyebrow {
+  color: #7138df;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 1.4px;
+}
+
+.periodBadge {
+  padding: 9px 13px;
+  border: 1px solid #e8e1f8;
+  border-radius: 25px;
+  background: #faf8ff;
+  color: #7138d6;
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+  margin-bottom: 20px;
+}
+
+.statCard {
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid #eae7f2;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 18px rgba(43, 31, 84, 0.035);
+
+  h2 {
+    margin: 7px 0 5px;
+    color: #24213c;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -0.7px;
+  }
+
+  p {
+    margin: 0;
+    color: #9692a5;
+    font-size: 10px;
+  }
+}
+
+.statTop {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.statIcon {
+  display: grid;
+  width: 35px;
+  height: 35px;
+  place-items: center;
+  border-radius: 10px;
+  font-size: 18px;
+}
+
+.statLabel {
+  color: #77758b;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.purple .statIcon {
+  background: #f0e8ff;
+  color: #7138d6;
+}
+
+.green .statIcon {
+  background: #e5f8ee;
+  color: #15945b;
+}
+
+.blue .statIcon {
+  background: #e8f1ff;
+  color: #3477d5;
+}
+
+.orange .statIcon {
+  background: #fff1df;
+  color: #d17a17;
+}
+
+.chartCard {
+  padding: 22px;
+  border: 1px solid #eae7f2;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 5px 24px rgba(43, 31, 84, 0.035);
+}
+
+.chartHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+
+  h2 {
+    margin: 0 0 5px;
+    color: #28243e;
+    font-size: 16px;
+    font-weight: 750;
+  }
+
+  p {
+    margin: 0;
+    color: #8b879a;
+    font-size: 11px;
+  }
+}
+
+.trendBadge {
+  padding: 8px 11px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.positive {
+  background: #e8f8ef;
+  color: #15945b;
+}
+
+.negative {
+  background: #fff0f0;
+  color: #d64d58;
+}
+
+.chartLegend {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 23px;
+  color: #77758b;
+  font-size: 10px;
+}
+
+.legendDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #7842dc;
+}
+
+.chartWrapper {
+  width: 100%;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.chartFooter {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding-top: 17px;
+  border-top: 1px solid #f0eef5;
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  span {
+    color: #8d899c;
+    font-size: 10px;
+  }
+
+  strong {
+    color: #29253f;
+    font-size: 14px;
+  }
+}
+
+.greenText {
+  color: #15945b !important;
+}
+
+.redText {
+  color: #d64d58 !important;
+}
+
+.progressCard {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-top: 18px;
+  padding: 17px;
+  border: 1px solid #e9e1fa;
+  border-radius: 12px;
+  background: #faf8ff;
+
+  h3 {
+    margin: 0 0 5px;
+    color: #30234e;
+    font-size: 13px;
+    font-weight: 750;
+  }
+
+  p {
+    margin: 0;
+    color: #77718b;
+    font-size: 11px;
+    line-height: 1.6;
+  }
+}
+
+.progressIcon {
+  display: grid;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 10px;
+  background: #eee5ff;
+  color: #7138d6;
+  font-size: 20px;
+}
+
+@media (max-width: 1050px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .sectionHeader {
+    align-items: flex-start;
+    flex-direction: column;
+
+    h1 {
+      font-size: 25px;
+    }
+  }
+
+  .chartCard {
+    padding: 16px;
+  }
+
+  .chartHeader {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .chartFooter {
+    gap: 8px;
+
+    strong {
+      font-size: 12px;
+    }
+  }
+}
+
+@media (max-width: 400px) {
+  .statsGrid {
+    gap: 9px;
+  }
+
+  .statCard {
+    padding: 12px;
+
+    h2 {
+      font-size: 21px;
+    }
+  }
+
+  .chartFooter {
+    grid-template-columns: 1fr;
+  }
+}

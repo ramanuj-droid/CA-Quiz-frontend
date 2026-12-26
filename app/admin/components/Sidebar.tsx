@@ -3,25 +3,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  BookOpen,
-  LayoutDashboard,
-  Users,
-  ChartNoAxesColumnIncreasing,
-  MessageSquare,
-  Settings,
-} from "lucide-react";
+import { BookOpen } from "lucide-react";
 
 import { SIDEBAR_ITEMS } from "../constants/sidebar";
 import styles from "./Sidebar.module.scss";
-
-const ICONS = {
-  LayoutDashboard,
-  Users,
-  ChartNoAxesColumnIncreasing,
-  MessageSquare,
-  Settings,
-};
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -41,8 +26,7 @@ export default function Sidebar() {
 
       <nav className={styles.navigation}>
         {SIDEBAR_ITEMS.map((item) => {
-          const Icon =
-            ICONS[item.icon as keyof typeof ICONS];
+          const Icon = item.icon;
 
           const isActive =
             item.href === "/admin"

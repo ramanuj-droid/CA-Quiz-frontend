@@ -32,6 +32,11 @@
   font-size: 14px;
   font-weight: 650;
   cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.periodButton:hover {
+  background: #f3efff;
 }
 
 .active {
@@ -46,7 +51,14 @@
   align-items: flex-end;
   justify-content: center;
   gap: 10px;
-  padding: 25px 0 15px;
+  padding: 35px 0 15px;
+
+  > p {
+    align-self: center;
+    color: #77718f;
+    font-size: 14px;
+    text-align: center;
+  }
 }
 
 .student {
@@ -61,12 +73,19 @@
   padding: 15px 8px;
   border-radius: 22px;
   background: linear-gradient(180deg, #f7f5ff, #e9e5ff);
+  transition: transform 0.2s ease;
+
+  &:hover {
+    transform: translateY(-5px);
+  }
 
   h3 {
+    max-width: 100%;
     font-size: 14px;
     font-weight: 700;
     color: #191641;
     text-align: center;
+    overflow-wrap: anywhere;
   }
 
   p {
@@ -91,13 +110,19 @@
   position: relative;
   width: 100px;
   height: 100px;
+  flex-shrink: 0;
 
-  img {
+  .userAvatar {
     width: 100%;
     height: 100%;
     border: 5px solid #fff;
     border-radius: 50%;
-    object-fit: cover;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #8b5cf6, #5420ce);
+    color: #fff;
+    font-size: 30px;
+    font-weight: 800;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
   }
 }
@@ -144,6 +169,10 @@
   border: 1px solid #d9caff;
   border-radius: 17px;
   background: linear-gradient(110deg, #f5f1ff, #e9e1ff);
+
+  > .userAvatar {
+    flex-shrink: 0;
+  }
 }
 
 .userAvatar {
@@ -151,15 +180,17 @@
   height: 55px;
   display: grid;
   place-items: center;
+  flex-shrink: 0;
   border-radius: 50%;
   background: #ded6ff;
   color: #21124f;
-  font-size: 25px;
+  font-size: 22px;
   font-weight: 800;
 }
 
 .rankInfo {
   flex: 1;
+  min-width: 75px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -167,6 +198,7 @@
   span {
     font-size: 13px;
     font-weight: 650;
+    color: #514a72;
   }
 
   strong {
@@ -179,13 +211,16 @@
   display: flex;
   align-items: baseline;
   gap: 5px;
+  white-space: nowrap;
 
   strong {
     font-size: 21px;
+    color: #5420ce;
   }
 
   span {
     font-size: 13px;
+    color: #25214e;
   }
 }
 
@@ -195,9 +230,45 @@
   gap: 4px;
   color: #15803d;
   font-size: 12px;
+  white-space: nowrap;
 
   span {
     color: #25214e;
+  }
+}
+
+.myRank + button,
+.podium button {
+  border: none;
+  border-radius: 8px;
+  padding: 8px 13px;
+  background: #6325ed;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+
+  &:hover {
+    background: #501bc7;
+  }
+}
+
+@media (max-width: 768px) {
+  .myRank {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .rankInfo {
+    min-width: 65px;
+  }
+
+  .rankInfo strong {
+    font-size: 22px;
+  }
+
+  .improvement {
+    margin-left: auto;
   }
 }
 
@@ -220,15 +291,22 @@
     font-size: 11px;
   }
 
+  .periodButton svg,
+  .active svg {
+    width: 14px;
+    height: 14px;
+  }
+
   .podium {
     min-height: 250px;
     gap: 6px;
-    padding-top: 30px;
+    padding-top: 35px;
   }
 
   .student {
     min-height: 155px;
     padding: 12px 4px;
+    border-radius: 14px;
 
     h3 {
       font-size: 11px;
@@ -236,6 +314,10 @@
 
     p {
       font-size: 16px;
+
+      span {
+        font-size: 10px;
+      }
     }
   }
 
@@ -246,6 +328,11 @@
   .avatarWrapper {
     width: 65px;
     height: 65px;
+
+    .userAvatar {
+      font-size: 21px;
+      border-width: 3px;
+    }
   }
 
   .crown {
@@ -253,27 +340,81 @@
     font-size: 21px;
   }
 
+  .rank {
+    width: 26px;
+    height: 26px;
+    font-size: 12px;
+  }
+
+  .first .rank {
+    width: 32px;
+    height: 32px;
+    font-size: 15px;
+  }
+
   .myRank {
     gap: 9px;
     padding: 12px 9px;
-    flex-wrap: wrap;
   }
 
   .userAvatar {
     width: 40px;
     height: 40px;
-    font-size: 19px;
-  }
-
-  .rankInfo strong {
-    font-size: 20px;
-  }
-
-  .points strong {
     font-size: 17px;
+  }
+
+  .rankInfo {
+    min-width: 55px;
+
+    span {
+      font-size: 11px;
+    }
+
+    strong {
+      font-size: 19px;
+    }
+  }
+
+  .points {
+    strong {
+      font-size: 16px;
+    }
+
+    span {
+      font-size: 11px;
+    }
   }
 
   .improvement {
     font-size: 10px;
+    gap: 3px;
+
+    svg {
+      width: 12px;
+      height: 12px;
+    }
+  }
+}
+
+@media (max-width: 380px) {
+  .podium {
+    gap: 4px;
+  }
+
+  .student {
+    padding-inline: 2px;
+
+    h3 {
+      font-size: 10px;
+    }
+  }
+
+  .myRank {
+    gap: 7px;
+  }
+
+  .improvement {
+    width: 100%;
+    margin-left: 48px;
   }
 }

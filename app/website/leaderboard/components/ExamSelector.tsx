@@ -1,28 +1,25 @@
-
 "use client";
 
-import {
-  Layers,
-  Trophy,
-  Landmark,
-  ClipboardList,
-  TrainFront,
-  MapPin,
-  ShieldCheck,
-  GraduationCap,
-} from "lucide-react";
+import {  Layers,  Trophy,  Landmark,  ClipboardList,  TrainFront,  MapPin,  ShieldCheck,GraduationCap,} from "lucide-react";
+
+import type { LeaderboardExam } from "../services/leaderboard.service";
 
 import styles from "./ExamSelector.module.scss";
 
-const EXAMS = [
-  { id: "overall", label: "Overall", icon: Trophy },
-  { id: "upsc", label: "UPSC", icon: Landmark },
-  { id: "ssc", label: "SSC", icon: ClipboardList },
-  { id: "banking", label: "Banking", icon: Landmark },
-  { id: "railway", label: "Railway", icon: TrainFront },
-  { id: "state-psc", label: "State PSC", icon: MapPin },
-  { id: "defence", label: "Defence", icon: ShieldCheck },
-  { id: "teaching", label: "Teaching", icon: GraduationCap },
+const EXAMS: {
+  id: string;
+  value: LeaderboardExam;
+  label: string;
+  icon: typeof Trophy;
+}[] = [
+  { id: "overall", value: "OVERALL", label: "Overall", icon: Trophy },
+  { id: "upsc", value: "UPSC", label: "UPSC", icon: Landmark },
+  { id: "ssc", value: "SSC", label: "SSC", icon: ClipboardList },
+  { id: "banking", value: "BANKING", label: "Banking", icon: Landmark },
+  { id: "railway", value: "RAILWAY", label: "Railway", icon: TrainFront },
+  { id: "state-psc", value: "STATE_PSC", label: "State PSC", icon: MapPin },
+  { id: "defence", value: "DEFENCE", label: "Defence", icon: ShieldCheck },
+  { id: "teaching", value: "TEACHING", label: "Teaching", icon: GraduationCap },
 ];
 
 interface ExamSelectorProps {

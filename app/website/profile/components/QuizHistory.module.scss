@@ -1,0 +1,267 @@
+
+.historySection {
+  width: 100%;
+  min-width: 0;
+  color: #17172f;
+}
+
+.historyHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 26px;
+
+  h1 {
+    margin: 7px 0;
+    font-size: 29px;
+    font-weight: 750;
+    letter-spacing: -0.8px;
+  }
+
+  p {
+    margin: 0;
+    color: #77788d;
+    font-size: 14px;
+  }
+}
+
+.eyebrow {
+  color: #7138df;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 1.4px;
+}
+
+.filterWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+
+  label {
+    color: #77778d;
+    font-size: 11px;
+    font-weight: 650;
+  }
+
+  select {
+    min-width: 155px;
+    padding: 10px 34px 10px 12px;
+    border: 1px solid #e3dfed;
+    border-radius: 9px;
+    outline: none;
+    background: #fff;
+    color: #29243e;
+    font-size: 13px;
+    cursor: pointer;
+
+    &:focus {
+      border-color: #8956e7;
+      box-shadow: 0 0 0 3px rgba(113, 56, 223, 0.1);
+    }
+  }
+}
+
+.historyCard {
+  overflow: hidden;
+  border: 1px solid #e9e7f3;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 5px 24px rgba(43, 31, 84, 0.045);
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 22px 24px;
+  border-bottom: 1px solid #efedf5;
+
+  h2 {
+    margin: 0 0 5px;
+    font-size: 16px;
+    font-weight: 750;
+  }
+
+  p {
+    margin: 0;
+    color: #88869a;
+    font-size: 12px;
+  }
+}
+
+.attemptCount {
+  padding: 7px 11px;
+  border-radius: 20px;
+  background: #f3edff;
+  color: #7138d6;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tableWrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.historyTable {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+  text-align: left;
+
+  th {
+    padding: 15px 16px;
+    background: #faf9fd;
+    color: #77758b;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 17px 16px;
+    border-bottom: 1px solid #f0eef5;
+    color: #55536b;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    transition: background 0.2s ease;
+
+    &:hover {
+      background: #fcfaff;
+    }
+
+    &:last-child td {
+      border-bottom: none;
+    }
+  }
+}
+
+.quizTitle {
+  max-width: 230px;
+  color: #29253f !important;
+  font-weight: 650;
+  white-space: normal !important;
+}
+
+.examBadge {
+  display: inline-flex;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.upsc {
+  background: #eee6ff;
+  color: #7036d5;
+}
+
+.ssc {
+  background: #e7f1ff;
+  color: #2873d4;
+}
+
+.banking {
+  background: #e4f8ed;
+  color: #16834c;
+}
+
+.railway {
+  background: #fff1df;
+  color: #d17a17;
+}
+
+.score {
+  color: #29253f !important;
+  font-weight: 700;
+}
+
+.accuracy {
+  font-weight: 750;
+}
+
+.good {
+  color: #15945b;
+}
+
+.average {
+  color: #d17a17;
+}
+
+.viewButton {
+  padding: 7px 13px;
+  border: 1px solid #e0d5f7;
+  border-radius: 7px;
+  background: #fff;
+  color: #6934ca;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+
+  &:hover {
+    border-color: #7138df;
+    background: #f5efff;
+  }
+}
+
+.emptyState {
+  display: flex;
+  min-height: 240px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 30px;
+  text-align: center;
+
+  h3 {
+    margin: 12px 0 6px;
+    color: #29253f;
+    font-size: 16px;
+  }
+
+  p {
+    margin: 0;
+    color: #88869a;
+    font-size: 13px;
+  }
+}
+
+.emptyIcon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: 15px;
+  background: #f3edff;
+  font-size: 23px;
+}
+
+@media (max-width: 650px) {
+  .historyHeader {
+    align-items: flex-start;
+    flex-direction: column;
+
+    h1 {
+      font-size: 25px;
+    }
+  }
+
+  .filterWrapper {
+    width: 100%;
+
+    select {
+      width: 100%;
+    }
+  }
+
+  .cardTop {
+    padding: 18px;
+  }
+}

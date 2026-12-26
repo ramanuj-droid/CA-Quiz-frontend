@@ -1,57 +1,106 @@
-
 "use client";
 
-import { useState } from "react";
 import { CalendarDays, TrendingUp } from "lucide-react";
-import styles from "./LeaderboardPodium.module.scss";
 
-const TOP_STUDENTS = [
-  {
-    rank: 2,
-    name: "Priya Sharma",
-    points: "980",
-    avatar: "https://i.pravatar.cc/100?img=47",
-  },
-  {
-    rank: 1,
-    name: "Rahul Verma",
-    points: "1,050",
-    avatar: "https://i.pravatar.cc/100?img=12",
-  },
-  {
-    rank: 3,
-    name: "Aman Raj",
-    points: "870",
-    avatar: "https://i.pravatar.cc/100?img=13",
-  },
-];
+import {
+  useMyRank,
+  useTopThree,
+} from "../hooks/useLeaderboard";
+
+import type {
+  LeaderboardExam,
+  LeaderboardPeriod,
+} from "../services/leaderboard.service";
+
+import styles from "./LeaderboardPodium.module.scss";
 
 interface LeaderboardPodiumProps {
   exam: string;
+  period: LeaderboardPeriod;
+  onPeriodChange: (period: LeaderboardPeriod) => void;
 }
+
+const PERIODS: {
+  id: LeaderboardPeriod;
+  label: string;
+}[] = [
+  { id: "weekly", label: "Weekly" },
+  { id: "monthly", label: "Monthly" },
+  { id: "all-time", label: "All-time" },
+];
+
+const EXAM_MAP: Record<string, LeaderboardExam> = {
+  overall: "OVERALL",
+  upsc: "UPSC",
+  ssc: "SSC",
+  banking: "BANKING",
+  railway: "RAILWAY",
+  "state-psc": "STATE_PSC",
+  defence: "DEFENCE",
+  teaching: "TEACHING",
+};
+
+const formatPoints = (points: number) =>
+  new Intl.NumberFormat("en-IN").format(points);
+
+const getInitials = (name: string) =>
+  name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
 
 export default function LeaderboardPodium({
   exam,
+  period,
+  onPeriodChange,
 }: LeaderboardPodiumProps) {
-  const [period, setPeriod] = useState("weekly");
+  const selectedExam =
+    EXAM_MAP[exam.toLowerCase()] || "OVERALL";
 
-  const periods = [
-    { id: "weekly", label: "Weekly" },
-    { id: "monthly", label: "Monthly" },
-    { id: "all-time", label: "All-time" },
-  ];
+  const {
+    students,
+    loading,
+    error,
+    refetch: refetchTopThree,
+  } = useTopThree(selectedExam, period);
+
+  const {
+    myRank,
+    loading: myRankLoading,
+    error: myRankError,
+    refetch: refetchMyRank,
+  } = useMyRank(selectedExam, period);
+
+  // Podium order: second, first, third.
+  const podiumOrder = [2, 1, 3];
+
+  const podiumStudents = podiumOrder
+    .map((rank) =>
+      students.find((student) => student.rank === rank)
+    )
+    .filter((student) => student !== undefined);
+
+  const handleRetry = () => {
+    refetchTopThree();
+    refetchMyRank();
+  };
 
   return (
     <section className={styles.wrapper}>
       <div className={styles.periodTabs}>
-        {periods.map((item) => (
+        {PERIODS.map((item) => (
           <button
             key={item.id}
             type="button"
             className={
-              period === item.id ? styles.active : styles.periodButton
+              period === item.id
+                ? styles.active
+                : styles.periodButton
             }
-            onClick={() => setPeriod(item.id)}
+            onClick={() => onPeriodChange(item.id)}
             aria-pressed={period === item.id}
           >
             <CalendarDays size={17} />
@@ -61,50 +110,99 @@ export default function LeaderboardPodium({
       </div>
 
       <div className={styles.podium}>
-        {TOP_STUDENTS.map((student) => (
-          <div
-            key={student.rank}
-            className={`${styles.student} ${
-              student.rank === 1 ? styles.first : ""
-            }`}
-          >
-            <div className={styles.avatarWrapper}>
-              <span className={styles.crown}>
-                {student.rank === 1 ? "👑" : student.rank === 2 ? "♛" : "♛"}
-              </span>
-
-              <img src={student.avatar} alt={student.name} />
-
-              <span className={styles.rank}>{student.rank}</span>
-            </div>
-
-            <h3>{student.name}</h3>
-            <p>
-              {student.points} <span>pts</span>
-            </p>
+        {loading ? (
+          <p>Loading top students...</p>
+        ) : error ? (
+          <div>
+            <p>{error}</p>
+            <button type="button" onClick={handleRetry}>
+              Try again
+            </button>
           </div>
-        ))}
+        ) : podiumStudents.length === 0 ? (
+          <p>No leaderboard records available yet.</p>
+        ) : (
+          podiumStudents.map((student) => (
+            <div
+              key={student.userId}
+              className={`${styles.student} ${
+                student.rank === 1 ? styles.first : ""
+              }`}
+            >
+              <div className={styles.avatarWrapper}>
+                <span className={styles.crown}>
+                  {student.rank === 1 ? "👑" : "♛"}
+                </span>
+
+                <div
+                  className={styles.userAvatar}
+                  role="img"
+                  aria-label={student.username}
+                >
+                  {getInitials(student.username)}
+                </div>
+
+                <span className={styles.rank}>
+                  {student.rank}
+                </span>
+              </div>
+
+              <h3>{student.username}</h3>
+
+              <p>
+                {formatPoints(student.points)} <span>pts</span>
+              </p>
+            </div>
+          ))
+        )}
       </div>
 
       <div className={styles.myRank}>
-        <div className={styles.userAvatar}>R</div>
-
-        <div className={styles.rankInfo}>
-          <span>Your Rank</span>
-          <strong>#124</strong>
+        <div className={styles.userAvatar}>
+          {myRank ? getInitials(myRank.username) : "?"}
         </div>
 
-        <div className={styles.points}>
-          <strong>420</strong>
-          <span>pts</span>
-        </div>
+        {myRankLoading ? (
+          <div className={styles.rankInfo}>
+            <span>Your Rank</span>
+            <strong>Loading...</strong>
+          </div>
+        ) : myRankError ? (
+          <div className={styles.rankInfo}>
+            <span>Your Rank</span>
+            <strong>Unavailable</strong>
+          </div>
+        ) : myRank ? (
+          <>
+            <div className={styles.rankInfo}>
+              <span>Your Rank</span>
+              <strong>#{myRank.rank}</strong>
+            </div>
 
-        <div className={styles.improvement}>
-          <TrendingUp size={15} />
-          <strong>+18</strong>
-          <span>vs last week</span>
-        </div>
+            <div className={styles.points}>
+              <strong>{formatPoints(myRank.points)}</strong>
+              <span>pts</span>
+            </div>
+
+            <div className={styles.improvement}>
+              <TrendingUp size={15} />
+              <strong>{myRank.streak}</strong>
+              <span>day streak</span>
+            </div>
+          </>
+        ) : (
+          <div className={styles.rankInfo}>
+            <span>Your Rank</span>
+            <strong>Not ranked</strong>
+          </div>
+        )}
       </div>
+
+      {myRankError && (
+        <button type="button" onClick={refetchMyRank}>
+          Retry loading your rank
+        </button>
+      )}
     </section>
   );
 }

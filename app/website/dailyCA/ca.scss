@@ -1,0 +1,39 @@
+.dailyCA-page {
+  width: 100%;
+  min-height: 100vh;
+  background: #ffffff;
+  color: #171a30;
+  padding: 30px 0 50px;
+  overflow-x: hidden;
+
+  * {
+    box-sizing: border-box;
+  }
+}
+
+.dailyCA-layout {
+  width: 100%;
+  max-width: 1800px;
+  margin: 0 auto;
+}
+
+// Tablet
+@media (max-width: 1000px) {
+  .dailyCA-page {
+    padding: 24px 0 40px;
+  }
+}
+
+// Mobile
+@media (max-width: 700px) {
+  .dailyCA-page {
+    padding: 18px 0 30px;
+  }
+}
+
+// Small mobile
+@media (max-width: 480px) {
+  .dailyCA-page {
+    padding: 14px 0 24px;
+  }
+}

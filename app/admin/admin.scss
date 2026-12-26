@@ -25,6 +25,28 @@
   background: #f7f4ff;
 }
 
+/* Authentication Loading */
+
+.adminAuthLoading {
+  width: 100%;
+  min-height: 100vh;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+
+  color: #8050ce;
+  background: #f7f4ff;
+
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 0.2px;
+}
+
+/* Dashboard Heading */
+
 .adminPageHeading {
   margin-bottom: 28px;
 
@@ -44,6 +66,8 @@
   }
 }
 
+/* Tablet */
+
 @media (max-width: 768px) {
   .adminContent {
     padding: 22px 18px;
@@ -61,6 +85,8 @@
     }
   }
 }
+
+/* Mobile */
 
 @media (max-width: 480px) {
   .adminContent {

@@ -1,15 +1,32 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Flame, ChevronLeft, ChevronRight,Trophy, Search,} from "lucide-react";
+import { useEffect, useState } from "react";
+import { Flame, ChevronLeft, ChevronRight, Search,} from "lucide-react";
 
-import { LEADERBOARD_DATA, CURRENT_USER_ID, LEADERBOARD_PAGE_SIZE,} from "../constants/leaderboard";
+import { useLeaderboard } from "../hooks/useLeaderboard";
+import type { LeaderboardExam } from "../services/leaderboard.service";
 
 import styles from "./LeaderboardTable.module.scss";
 
-interface LeaderboardTableProps {
-  exam: string;
-}
+interface LeaderboardTableProps { exam: string;}
+const PAGE_SIZE = 10;
+
+const EXAM_MAP: Record<string, LeaderboardExam> = {
+  overall: "OVERALL",
+  upsc: "UPSC",
+  ssc: "SSC",
+  banking: "BANKING",
+  railway: "RAILWAY",
+  "state-psc": "STATE_PSC",
+  defence: "DEFENCE",
+  teaching: "TEACHING",
+};
+
+const getInitials = (name: string) =>
+  name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+
+const formatNumber = (value: number) =>
+  new Intl.NumberFormat("en-IN").format(value);
 
 export default function LeaderboardTable({
   exam,
@@ -17,37 +34,28 @@ export default function LeaderboardTable({
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
 
-  const filteredStudents = useMemo(() => {
-    return LEADERBOARD_DATA.filter((student) => {
-      const matchesExam =
-        exam === "overall" ||
-        student.exam.toLowerCase().replace(/\s+/g, "-") === exam;
+  const selectedExam =
+    EXAM_MAP[exam.toLowerCase()] || "OVERALL";
 
-      const matchesSearch = student.name
-        .toLowerCase()
-        .includes(search.toLowerCase());
-
-      return matchesExam && matchesSearch;
-    });
-  }, [exam, search]);
-
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredStudents.length / LEADERBOARD_PAGE_SIZE)
+  const { rankings, pagination, loading,error,refetch,  } = useLeaderboard(
+    selectedExam,
+    "all-time",
+    page,
+    PAGE_SIZE,
+    search
   );
 
+  // Reset pagination when the selected exam changes.
+  useEffect(() => {
+    setPage(1);
+  }, [exam]);
+
+  const totalPages = Math.max(1, pagination?.totalPages || 1);
   const currentPage = Math.min(page, totalPages);
 
-  const startIndex = (currentPage - 1) * LEADERBOARD_PAGE_SIZE;
-
-  const visibleStudents = filteredStudents.slice(
-    startIndex,
-    startIndex + LEADERBOARD_PAGE_SIZE
-  );
-
-  const currentUser = LEADERBOARD_DATA.find(
-    (student) => student.id === CURRENT_USER_ID
-  );
+  const totalStudents = pagination?.totalStudents || 0;
+  const startIndex =
+    totalStudents > 0 ? (currentPage - 1) * PAGE_SIZE : 0;
 
   return (
     <section className={styles.wrapper}>
@@ -59,6 +67,7 @@ export default function LeaderboardTable({
 
         <div className={styles.searchBox}>
           <Search size={17} />
+
           <input
             type="text"
             placeholder="Search student..."
@@ -70,23 +79,6 @@ export default function LeaderboardTable({
           />
         </div>
       </div>
-
-      {currentUser && (
-        <div className={styles.currentUser}>
-          <div className={styles.currentUserInfo}>
-            <Trophy size={20} />
-            <span>Your position</span>
-          </div>
-
-          <strong>
-            #{filteredStudents.findIndex(
-              (student) => student.id === CURRENT_USER_ID
-            ) + 1 || "—"}
-          </strong>
-
-          <span>{currentUser.points.toLocaleString()} pts</span>
-        </div>
-      )}
 
       <div className={styles.tableContainer}>
         <table className={styles.table}>
@@ -103,39 +95,58 @@ export default function LeaderboardTable({
           </thead>
 
           <tbody>
-            {visibleStudents.map((student, index) => {
-              const rank = startIndex + index + 1;
-              const isCurrentUser = student.id === CURRENT_USER_ID;
-
-              return (
-                <tr
-                  key={student.id}
-                  className={isCurrentUser ? styles.highlightRow : ""}
-                >
+            {loading ? (
+              <tr>
+                <td colSpan={7} className={styles.empty}>
+                  Loading leaderboard...
+                </td>
+              </tr>
+            ) : error ? (
+              <tr>
+                <td colSpan={7} className={styles.empty}>
+                  <p>{error}</p>
+                  <button type="button" onClick={refetch}>
+                    Try again
+                  </button>
+                </td>
+              </tr>
+            ) : rankings.length === 0 ? (
+              <tr>
+                <td colSpan={7} className={styles.empty}>
+                  No students found.
+                </td>
+              </tr>
+            ) : (
+              rankings.map((student) => (
+                <tr key={student.userId}>
                   <td className={styles.rank}>
-                    {rank <= 3 ? (
+                    {student.rank <= 3 ? (
                       <span className={styles.medal}>
-                        {rank === 1 ? "🥇" : rank === 2 ? "🥈" : "🥉"}
+                        {student.rank === 1
+                          ? "🥇"
+                          : student.rank === 2
+                            ? "🥈"
+                            : "🥉"}
                       </span>
                     ) : (
-                      `#${rank}`
+                      `#${student.rank}`
                     )}
                   </td>
 
                   <td>
                     <div className={styles.student}>
-                      <img src={student.avatar} alt={student.name} />
-                      <strong>{student.name}</strong>
-                      {isCurrentUser && (
-                        <span className={styles.you}>You</span>
-                      )}
+                      <div className={styles.userAvatar}>
+                        {getInitials(student.username)}
+                      </div>
+
+                      <strong>{student.username}</strong>
                     </div>
                   </td>
 
-                  <td>{student.exam}</td>
+                  <td>{student.exam.replace(/_/g, " ")}</td>
 
                   <td className={styles.points}>
-                    {student.points.toLocaleString()}
+                    {formatNumber(student.points)}
                   </td>
 
                   <td>{student.quizzes}</td>
@@ -143,8 +154,16 @@ export default function LeaderboardTable({
                   <td>
                     <div className={styles.accuracy}>
                       <span>{student.accuracy}%</span>
+
                       <div className={styles.progress}>
-                        <span style={{ width: `${student.accuracy}%` }} />
+                        <span
+                          style={{
+                            width: `${Math.min(
+                              100,
+                              Math.max(0, student.accuracy)
+                            )}%`,
+                          }}
+                        />
                       </div>
                     </div>
                   </td>
@@ -156,15 +175,7 @@ export default function LeaderboardTable({
                     </span>
                   </td>
                 </tr>
-              );
-            })}
-
-            {visibleStudents.length === 0 && (
-              <tr>
-                <td colSpan={7} className={styles.empty}>
-                  No students found.
-                </td>
-              </tr>
+              ))
             )}
           </tbody>
         </table>
@@ -172,27 +183,34 @@ export default function LeaderboardTable({
 
       <div className={styles.pagination}>
         <span>
-          Showing {filteredStudents.length ? startIndex + 1 : 0}–
-          {Math.min(startIndex + LEADERBOARD_PAGE_SIZE, filteredStudents.length)}
-          {" "}of {filteredStudents.length} students
+          Showing{" "}
+          {loading || totalStudents === 0 ? 0 : startIndex + 1}–
+          {loading
+            ? 0
+            : Math.min(startIndex + rankings.length, totalStudents)}{" "}
+          of {loading ? 0 : totalStudents} students
         </span>
 
         <div className={styles.pageControls}>
           <button
             type="button"
-            disabled={currentPage === 1}
-            onClick={() => setPage((prev) => prev - 1)}
+            disabled={loading || currentPage <= 1}
+            onClick={() => setPage((prev) => Math.max(1, prev - 1))}
             aria-label="Previous page"
           >
             <ChevronLeft size={18} />
           </button>
 
-          <strong>{currentPage} / {totalPages}</strong>
+          <strong>
+            {currentPage} / {totalPages}
+          </strong>
 
           <button
             type="button"
-            disabled={currentPage === totalPages}
-            onClick={() => setPage((prev) => prev + 1)}
+            disabled={loading || currentPage >= totalPages}
+            onClick={() =>
+              setPage((prev) => Math.min(totalPages, prev + 1))
+            }
             aria-label="Next page"
           >
             <ChevronRight size={18} />

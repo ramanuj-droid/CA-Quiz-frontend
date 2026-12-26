@@ -1,4 +1,3 @@
-
 .header {
   width: 100%;
   height: 76px;
@@ -62,7 +61,7 @@
   }
 }
 
-// Navigation
+// Desktop Navigation
 
 .navigation {
   display: flex;
@@ -104,10 +103,12 @@
   color: #5025d2;
   background: #f2efff;
   box-shadow: 0 2px 0 rgba(87, 49, 214, 0.2);
+}
 
-  svg {
-    display: block;
-  }
+// Mobile Navigation (hidden by default)
+
+.mobileNavigation {
+  display: none;
 }
 
 // Right Actions
@@ -136,6 +137,10 @@
   white-space: nowrap;
 }
 
+.profileWrapper {
+  position: relative;
+}
+
 .profileButton {
   width: 46px;
   height: 46px;
@@ -145,6 +150,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 5px;
 
   background: #e9ebff;
   color: #5265bc;
@@ -155,19 +161,6 @@
     background: #dcdfff;
     transform: scale(1.05);
   }
-}
-
-
-.profileWrapper {
-  position: relative;
-}
-
-.profileButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  cursor: pointer;
 }
 
 .profileDropdown {
@@ -236,7 +229,6 @@
   }
 }
 
-
 // Responsive
 
 @media (max-width: 1250px) {
@@ -269,20 +261,16 @@
 
 @media (max-width: 1024px) {
   .header {
-    height: 70px;
+    height: auto;
   }
 
   .container {
+    height: 70px;
     padding: 0 20px;
   }
 
   .navigation {
-    gap: 2px;
-  }
-
-  .navLink {
-    padding: 0 9px;
-    font-size: 12px;
+    display: none;
   }
 
   .logoIcon {
@@ -296,23 +284,48 @@
   .logoContent p {
     font-size: 11px;
   }
+
+  // Mobile sub-header
+
+  .mobileNavigation {
+    width: 100%;
+    min-height: 52px;
+    padding: 5px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 4px;
+
+    background: #ffffff;
+    border-top: 1px solid #f0eef6;
+    box-shadow: 0 3px 8px rgba(28, 20, 70, 0.04);
+
+    .navLink {
+      height: 40px;
+      flex: 1;
+      padding: 0 7px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .active {
+      background: #f2efff;
+      color: #5025d2;
+      box-shadow: none;
+    }
+  }
 }
 
 @media (max-width: 760px) {
-  .header {
-    height: 68px;
-  }
-
   .container {
     padding: 0 16px;
-  }
-
-  .navigation {
-    display: none;
+    height: 68px;
   }
 
   .logo {
     gap: 7px;
+    min-width: 0;
   }
 
   .logoIcon {
@@ -356,6 +369,17 @@
       width: 20px;
     }
   }
+
+  .mobileNavigation {
+    min-height: 50px;
+    padding: 5px 8px;
+
+    .navLink {
+      height: 38px;
+      font-size: 12px;
+      padding: 0 5px;
+    }
+  }
 }
 
 @media (max-width: 420px) {
@@ -370,5 +394,12 @@
   .streak {
     padding: 0 8px;
     font-size: 10px;
+  }
+
+  .mobileNavigation {
+    .navLink {
+      font-size: 11px;
+      padding: 0 3px;
+    }
   }
 }

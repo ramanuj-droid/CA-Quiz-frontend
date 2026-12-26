@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -18,10 +17,9 @@ import styles from "./Header.module.scss";
 
 const NAV_LINKS = [
   { label: "Home", href: "/website" },
-  { label: "Practice", href: "/website/practice" },
   { label: "Daily CA", href: "/website/dailyCA" },
+  { label: "Practice", href: "/website/practice" },
   { label: "Leaderboard", href: "/website/leaderboard" },
-  { label: "About", href: "/website/about" },
 ];
 
 export default function Header() {
@@ -42,12 +40,32 @@ export default function Header() {
     }
   };
 
+  const renderNavigationLinks = () =>
+    NAV_LINKS.map((item) => {
+      const isActive =
+        pathname === item.href ||
+        (item.href !== "/website" &&
+          pathname.startsWith(`${item.href}/`));
+
+      return (
+        <Link
+          key={item.href}
+          href={item.href}
+          aria-current={isActive ? "page" : undefined}
+          className={`${styles.navLink} ${
+            isActive ? styles.active : ""
+          }`}
+        >
+          <span>{item.label}</span>
+        </Link>
+      );
+    });
+
   return (
     <header className={styles.header}>
       <div className={styles.container}>
-
         {/* Logo */}
-        <Link href="/" className={styles.logo}>
+        <Link href="/website" className={styles.logo}>
           <div className={styles.logoIcon}>
             <Newspaper size={36} strokeWidth={2.3} />
           </div>
@@ -60,26 +78,9 @@ export default function Header() {
           </div>
         </Link>
 
-        {/* Navigation */}
+        {/* Desktop Navigation */}
         <nav className={styles.navigation}>
-          {NAV_LINKS.map((item) => {
-            const isActive =
-              pathname === item.href ||
-              pathname.startsWith(`${item.href}/`);
-
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={isActive ? "page" : undefined}
-                className={`${styles.navLink} ${
-                  isActive ? styles.active : ""
-                }`}
-              >
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
+          {renderNavigationLinks()}
         </nav>
 
         {/* Right Actions */}
@@ -99,7 +100,9 @@ export default function Header() {
               <button
                 type="button"
                 className={styles.profileButton}
-                onClick={() => setDropdownOpen((prev) => !prev)}
+                onClick={() =>
+                  setDropdownOpen((prev) => !prev)
+                }
                 aria-label="Open profile menu"
                 aria-expanded={dropdownOpen}
               >
@@ -117,7 +120,7 @@ export default function Header() {
                   <div className={styles.dropdownDivider} />
 
                   <Link
-                    href="/profile"
+                    href="/website/profile"
                     className={styles.dropdownItem}
                     onClick={() => setDropdownOpen(false)}
                   >
@@ -146,8 +149,15 @@ export default function Header() {
             </Link>
           ) : null}
         </div>
-
       </div>
+
+      {/* Mobile Sub Navigation */}
+      <nav
+        className={styles.mobileNavigation}
+        aria-label="Mobile navigation"
+      >
+        {renderNavigationLinks()}
+      </nav>
     </header>
   );
 }

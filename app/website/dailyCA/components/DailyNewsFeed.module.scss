@@ -81,6 +81,25 @@
 
 .newsImage {
   object-fit: cover;
+  transition: transform 0.3s ease;
+
+  .newsCard:hover & {
+    transform: scale(1.04);
+  }
+}
+
+.imagePlaceholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: #9276dc;
+
+  svg {
+    width: 35px;
+    height: 35px;
+  }
 }
 
 .newsContent {
@@ -98,27 +117,34 @@
 .categoryBadge {
   display: inline-flex;
   width: fit-content;
+  max-width: 100%;
   padding: 5px 10px;
   border-radius: 20px;
   font-size: 12px;
   font-weight: 750;
+  text-transform: capitalize;
 }
 
+// NewsData.io category styles
+.domestic,
 .national {
   color: #6935db;
   background: #f0eaff;
 }
 
+.world,
 .international {
   color: #2864d9;
   background: #eaf1ff;
 }
 
+.business,
 .economy {
   color: #d84376;
   background: #fff0f5;
 }
 
+.technology,
 .science {
   color: #2466d8;
   background: #e9f0ff;
@@ -127,6 +153,31 @@
 .sports {
   color: #bd7814;
   background: #fff5e5;
+}
+
+.environment {
+  color: #168451;
+  background: #e9f8ef;
+}
+
+.politics {
+  color: #a34a22;
+  background: #fff0e9;
+}
+
+.health {
+  color: #c13b65;
+  background: #fff0f4;
+}
+
+.education {
+  color: #6845c5;
+  background: #f1edff;
+}
+
+.entertainment {
+  color: #a044a8;
+  background: #faedfb;
 }
 
 .bookmarkButton {
@@ -244,6 +295,7 @@
   }
 }
 
+// Loading and empty states
 .emptyState {
   display: flex;
   flex-direction: column;
@@ -274,9 +326,12 @@
   }
 }
 
+// Pagination
 .loadMoreWrapper {
   display: flex;
+  align-items: center;
   justify-content: center;
+  gap: 18px;
   margin-top: 22px;
 }
 
@@ -284,14 +339,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  min-width: 190px;
-  padding: 12px 24px;
-  border: none;
+  gap: 9px;
+  min-width: 135px;
+  padding: 11px 20px;
+  border: 1px solid #e4d9ff;
   border-radius: 30px;
   background: #f1ebff;
   color: #6834e5;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 750;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -299,12 +354,24 @@
   svg {
     width: 17px;
     height: 17px;
-    transform: rotate(90deg);
   }
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: #e6dcff;
+    border-color: #cbb9ff;
   }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.pageInfo {
+  color: #505977;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 // Tablet
@@ -425,10 +492,18 @@
     }
   }
 
+  .loadMoreWrapper {
+    gap: 10px;
+  }
+
   .loadMoreButton {
-    min-width: 155px;
-    padding: 10px 18px;
-    font-size: 12px;
+    min-width: 105px;
+    padding: 10px 12px;
+    font-size: 11px;
+  }
+
+  .pageInfo {
+    font-size: 11px;
   }
 }
 
@@ -516,11 +591,16 @@
 
   .loadMoreWrapper {
     margin-top: 15px;
+    gap: 7px;
   }
 
   .loadMoreButton {
-    min-width: 140px;
-    padding: 9px 15px;
-    font-size: 11px;
+    min-width: 95px;
+    padding: 9px 10px;
+    font-size: 10px;
+  }
+
+  .pageInfo {
+    font-size: 10px;
   }
 }

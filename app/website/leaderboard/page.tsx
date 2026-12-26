@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -8,28 +7,36 @@ import ExamSelector from "./components/ExamSelector";
 import LeaderboardPodium from "./components/LeaderboardPodium";
 import LeaderboardTable from "./components/LeaderboardTable";
 
+import type { LeaderboardPeriod } from "./services/leaderboard.service";
+
 import "./leader.scss";
 
 export default function LeaderboardPage() {
   const [selectedExam, setSelectedExam] = useState("overall");
 
+  const [period, setPeriod] =
+    useState<LeaderboardPeriod>("weekly");
+
   return (
     <main className="leaderPage">
-      {/* Section 1: Leaderboard overview */}
       <LeaderboardHero />
 
       <div className="leaderContent">
-        {/* Section 2: Exam selection */}
         <ExamSelector
           selectedExam={selectedExam}
           onExamChange={setSelectedExam}
         />
 
-        {/* Section 3: Complete rankings */}
-        <LeaderboardTable exam={selectedExam} />
+        <LeaderboardTable
+          exam={selectedExam}
+          period={period}
+        />
 
-        {/* Section 4: Top performers and your rank */}
-        <LeaderboardPodium exam={selectedExam} />
+        <LeaderboardPodium
+          exam={selectedExam}
+          period={period}
+          onPeriodChange={setPeriod}
+        />
       </div>
     </main>
   );
