@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   User,
   Mail,
@@ -13,13 +14,30 @@ import {
   UserPlus,
 } from "lucide-react";
 
+import useLogin from "../hooks/useLogin";
+import useRegister from "../hooks/useRegister";
+
 import styles from "./AuthForm.module.scss";
 
 type AuthMode = "login" | "register";
 
+const EXAMS = [
+  { label: "UPSC", value: "UPSC" },
+  { label: "SSC", value: "SSC" },
+  { label: "Banking", value: "BANKING" },
+  { label: "Railway", value: "RAILWAY" },
+  { label: "State PSC", value: "STATE_PSC" },
+  { label: "Defence", value: "DEFENCE" },
+  { label: "Teaching", value: "TEACHING" },
+  { label: "Other", value: "OTHER" },
+];
+
 export default function AuthForm() {
+  const router = useRouter();
+
   const [mode, setMode] = useState<AuthMode>("login");
   const [showPassword, setShowPassword] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
 
   const [form, setForm] = useState({
     username: "",
@@ -28,7 +46,23 @@ export default function AuthForm() {
     exam: "",
   });
 
+  const {
+    login,
+    loading: loginLoading,
+    error: loginError,
+    setError: setLoginError,
+  } = useLogin();
+
+  const {
+    register,
+    loading: registerLoading,
+    error: registerError,
+    setError: setRegisterError,
+  } = useRegister();
+
   const isRegister = mode === "register";
+  const loading = loginLoading || registerLoading;
+  const error = isRegister ? registerError : loginError;
 
   const handleChange = (
     event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
@@ -42,33 +76,60 @@ export default function AuthForm() {
   const switchMode = (nextMode: AuthMode) => {
     setMode(nextMode);
     setShowPassword(false);
+    setSuccessMessage("");
+    setLoginError("");
+    setRegisterError("");
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (
+    event: React.FormEvent<HTMLFormElement>
+  ) => {
     event.preventDefault();
+    setSuccessMessage("");
+
+    if (loading) return;
 
     if (isRegister) {
-      console.log("Registration Data:", form);
-    } else {
-      console.log("Login Data:", {
-        email: form.email,
+      const registeredUser = await register({
+        username: form.username.trim(),
+        email: form.email.trim(),
         password: form.password,
+        examPreference: form.exam || "OTHER",
       });
+
+      if (registeredUser) {
+        setSuccessMessage(
+          "Registration successful! Please log in with your account."
+        );
+
+        setForm({
+          username: "",
+          email: form.email,
+          password: "",
+          exam: "",
+        });
+
+        setMode("login");
+      }
+
+      return;
     }
 
-    // Connect authentication API here.
-  };
+    const loggedInUser = await login({
+      email: form.email.trim(),
+      password: form.password,
+    });
 
-  const exams = [
-    "UPSC",
-    "SSC",
-    "Banking",
-    "Railway",
-    "State PSC",
-    "Defence",
-    "Teaching",
-    "Other",
-  ];
+    if (loggedInUser) {
+      // AuthContext is updated inside useLogin.
+      // Replace login page with the appropriate destination.
+      if (loggedInUser.role === "ADMIN") {
+        router.replace("/admin");
+      } else {
+        router.replace("/website");
+      }
+    }
+  };
 
   return (
     <section className={styles.formSection}>
@@ -110,9 +171,20 @@ export default function AuthForm() {
           </p>
         </div>
 
+        {successMessage && (
+          <p role="status" className={styles.successMessage}>
+            {successMessage}
+          </p>
+        )}
+
+        {error && (
+          <p role="alert" className={styles.errorMessage}>
+            {error}
+          </p>
+        )}
+
         {/* Authentication Form */}
         <form onSubmit={handleSubmit} className={styles.form}>
-          {/* Username - Registration Only */}
           {isRegister && (
             <div className={styles.inputGroup}>
               <User size={22} />
@@ -124,12 +196,14 @@ export default function AuthForm() {
                 value={form.username}
                 onChange={handleChange}
                 autoComplete="username"
+                minLength={3}
+                maxLength={30}
                 required
+                disabled={loading}
               />
             </div>
           )}
 
-          {/* Email - Required in Both Modes */}
           <div className={styles.inputGroup}>
             <Mail size={22} />
 
@@ -141,10 +215,10 @@ export default function AuthForm() {
               onChange={handleChange}
               autoComplete="email"
               required
+              disabled={loading}
             />
           </div>
 
-          {/* Password - Required in Both Modes */}
           <div className={styles.inputGroup}>
             <LockKeyhole size={22} />
 
@@ -157,20 +231,28 @@ export default function AuthForm() {
               autoComplete={
                 isRegister ? "new-password" : "current-password"
               }
+              minLength={8}
               required
+              disabled={loading}
             />
 
             <button
               type="button"
               className={styles.passwordToggle}
               onClick={() => setShowPassword((prev) => !prev)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-label={
+                showPassword ? "Hide password" : "Show password"
+              }
+              disabled={loading}
             >
-              {showPassword ? <EyeOff size={21} /> : <Eye size={21} />}
+              {showPassword ? (
+                <EyeOff size={21} />
+              ) : (
+                <Eye size={21} />
+              )}
             </button>
           </div>
 
-          {/* Exam Preference - Registration Only and Optional */}
           {isRegister && (
             <div className={styles.inputGroup}>
               <GraduationCap size={23} />
@@ -179,21 +261,21 @@ export default function AuthForm() {
                 name="exam"
                 value={form.exam}
                 onChange={handleChange}
+                disabled={loading}
               >
                 <option value="">
                   What are you preparing for? (Optional)
                 </option>
 
-                {exams.map((exam) => (
-                  <option value={exam} key={exam}>
-                    {exam}
+                {EXAMS.map((exam) => (
+                  <option value={exam.value} key={exam.value}>
+                    {exam.label}
                   </option>
                 ))}
               </select>
             </div>
           )}
 
-          {/* Forgot Password - Login Only */}
           {!isRegister && (
             <div className={styles.forgotPassword}>
               <button type="button">
@@ -202,15 +284,27 @@ export default function AuthForm() {
             </div>
           )}
 
-          {/* Submit */}
-          <button type="submit" className={styles.submitButton}>
-            {isRegister ? "Create Account" : "Log In"}
+          <button
+            type="submit"
+            className={styles.submitButton}
+            disabled={loading}
+          >
+            <span>
+              {loading
+                ? isRegister
+                  ? "Creating Account..."
+                  : "Logging In..."
+                : isRegister
+                  ? "Create Account"
+                  : "Log In"}
+            </span>
 
-            {isRegister ? (
-              <UserPlus size={20} />
-            ) : (
-              <LogIn size={20} />
-            )}
+            {!loading &&
+              (isRegister ? (
+                <UserPlus size={20} />
+              ) : (
+                <LogIn size={20} />
+              ))}
           </button>
         </form>
 
@@ -219,14 +313,20 @@ export default function AuthForm() {
           {isRegister ? (
             <>
               Already have an account?
-              <button type="button" onClick={() => switchMode("login")}>
+              <button
+                type="button"
+                onClick={() => switchMode("login")}
+              >
                 Log In
               </button>
             </>
           ) : (
             <>
               Don't have an account?
-              <button type="button" onClick={() => switchMode("register")}>
+              <button
+                type="button"
+                onClick={() => switchMode("register")}
+              >
                 Register Now
               </button>
             </>

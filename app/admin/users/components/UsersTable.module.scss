@@ -214,6 +214,15 @@
   }
 }
 
+.errorMessage {
+  padding: 12px 16px;
+  margin: 0 20px 12px;
+  border-radius: 8px;
+  background: #fff0f0;
+  color: #d14343;
+  font-size: 13px;
+}
+
 @media (max-width: 768px) {
   .tableHeader {
     padding: 18px;

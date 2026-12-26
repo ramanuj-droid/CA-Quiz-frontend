@@ -1,3 +1,4 @@
+"use client";
 
 import {
   Inbox,
@@ -5,21 +6,40 @@ import {
   CheckCircle,
 } from "lucide-react";
 
-import { SUPPORT_KPI } from "../constants/support";
+import useAdminSupport from "../hooks/useAdminSupport";
 import styles from "./SupportKpi.module.scss";
 
-const KPI_ICONS = {
-  Inbox,
-  Clock,
-  CheckCircle,
-};
+const KPI_CONFIG = [
+  {
+    id: "total",
+    label: "Total Tickets",
+    description: "All support requests received",
+    icon: Inbox,
+    key: "totalTickets" as const,
+  },
+  {
+    id: "open",
+    label: "Open Tickets",
+    description: "Tickets awaiting resolution",
+    icon: Clock,
+    key: "openTickets" as const,
+  },
+  {
+    id: "resolved",
+    label: "Resolved Tickets",
+    description: "Successfully resolved requests",
+    icon: CheckCircle,
+    key: "resolvedTickets" as const,
+  },
+];
 
 export default function SupportKpi() {
+  const { kpi, kpiLoading, error } = useAdminSupport();
+
   return (
     <section className={styles.kpiGrid}>
-      {SUPPORT_KPI.map((item) => {
-        const Icon =
-          KPI_ICONS[item.icon as keyof typeof KPI_ICONS];
+      {KPI_CONFIG.map((item) => {
+        const Icon = item.icon;
 
         return (
           <article className={styles.kpiCard} key={item.id}>
@@ -29,7 +49,7 @@ export default function SupportKpi() {
               </div>
 
               <span className={styles.kpiValue}>
-                {item.value}
+                {kpiLoading ? "—" : kpi[item.key]}
               </span>
             </div>
 
@@ -40,6 +60,10 @@ export default function SupportKpi() {
           </article>
         );
       })}
+
+      {!kpiLoading && error && (
+        <p role="alert">{error}</p>
+      )}
     </section>
   );
 }

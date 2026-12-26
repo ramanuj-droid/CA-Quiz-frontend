@@ -1,16 +1,10 @@
 
 "use client";
 
-import { useState } from "react";
-import {
-  Target,
-  GraduationCap,
-  Tag,
-  ChartNoAxesColumnIncreasing,
-  Layers3,
-  ChevronDown,
-  Play,
-} from "lucide-react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Target, GraduationCap, Tag, ChartNoAxesColumnIncreasing,
+  Layers3, ChevronDown, Play, } from "lucide-react";
 import styles from "./PracticeSetup.module.scss";
 
 export interface PracticeFilters {
@@ -24,58 +18,65 @@ interface PracticeSetupProps {
   onStart?: (filters: PracticeFilters) => void;
 }
 
-const EXAMS = [
-  "All Exams",
-  "UPSC CSE",
-  "SSC CGL",
-  "SSC CHSL",
-  "IBPS PO",
-  "SBI PO",
-  "Railway RRB",
-  "State PSC",
-  "Defence",
-  "Teaching",
-  "CUET",
-];
+const EXAMS = [ "All Exams", "UPSC CSE", "SSC CGL", "SSC CHSL", "IBPS PO", "SBI PO", "Railway RRB", "State PSC", "Defence", "Teaching", "CUET",];
 
-const TOPICS = [
-  "All Topics",
-  "National Affairs",
-  "International Affairs",
-  "Economy",
-  "Science & Technology",
-  "Sports",
-  "Awards & Honours",
-  "Appointments",
+const TOPICS = [ "All Topics", "National Affairs", "International Affairs", "Economy", "Science & Technology", "Sports", "Awards & Honours", "Appointments",
   "Environment",
   "Government Schemes",
   "Important Days",
 ];
 
-const DIFFICULTIES = [
-  "All Levels",
-  "Easy",
-  "Medium",
-  "Hard",
-];
+const DIFFICULTIES = [ "All Levels", "Easy", "Medium", "Hard",];
 
 const QUESTION_COUNTS = [5, 10, 20, 50];
 
 export default function PracticeSetup({
   onStart,
 }: PracticeSetupProps) {
+  const router = useRouter();
+
   const [exam, setExam] = useState("All Exams");
   const [topic, setTopic] = useState("All Topics");
   const [difficulty, setDifficulty] = useState("All Levels");
   const [questionCount, setQuestionCount] = useState(10);
 
+  const [countdown, setCountdown] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (countdown === null) return;
+
+    if (countdown === 0) {
+      router.push("/quiz");
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setCountdown((previous) =>
+        previous !== null ? previous - 1 : null
+      );
+    }, 1000);
+
+    return () => window.clearTimeout(timer);
+  }, [countdown, router]);
+
   const handleStart = () => {
-    onStart?.({
+    if (countdown !== null) return;
+
+    const filters: PracticeFilters = {
       exam,
       topic,
       difficulty,
       questionCount,
+    };
+
+    onStart?.(filters);
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
     });
+
+    setCountdown(3);
   };
 
   return (
@@ -98,6 +99,7 @@ export default function PracticeSetup({
               <select
                 id="practice-exam"
                 value={exam}
+                disabled={countdown !== null}
                 onChange={(e) => setExam(e.target.value)}
               >
                 {EXAMS.map((item) => (
@@ -121,6 +123,7 @@ export default function PracticeSetup({
               <select
                 id="practice-topic"
                 value={topic}
+                disabled={countdown !== null}
                 onChange={(e) => setTopic(e.target.value)}
               >
                 {TOPICS.map((item) => (
@@ -144,6 +147,7 @@ export default function PracticeSetup({
               <select
                 id="practice-difficulty"
                 value={difficulty}
+                disabled={countdown !== null}
                 onChange={(e) => setDifficulty(e.target.value)}
               >
                 {DIFFICULTIES.map((item) => (
@@ -168,6 +172,7 @@ export default function PracticeSetup({
                 <button
                   key={count}
                   type="button"
+                  disabled={countdown !== null}
                   className={
                     questionCount === count
                       ? styles.activeCount
@@ -187,9 +192,19 @@ export default function PracticeSetup({
             type="button"
             className={styles.startButton}
             onClick={handleStart}
+            disabled={countdown !== null}
           >
-            <Play size={18} fill="currentColor" />
-            Start Practice
+            {countdown !== null ? (
+              <>
+                <span>Starting in {countdown}...</span>
+                <span>{countdown}</span>
+              </>
+            ) : (
+              <>
+                <Play size={18} fill="currentColor" />
+                <span>Start Practice</span>
+              </>
+            )}
           </button>
         </div>
       </div>

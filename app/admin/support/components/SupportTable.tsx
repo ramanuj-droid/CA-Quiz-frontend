@@ -1,95 +1,43 @@
-
 "use client";
 
-import { useState } from "react";
-import {
-  Search,
-  Trash2,
-  Pencil,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
+import { Search, Trash2, Pencil, ChevronLeft, ChevronRight,} from "lucide-react";
 
-import {
-  SUPPORT_TICKETS,
-  SupportTicket,
-  SupportStatus,
-} from "../constants/support";
+import { SUPPORT_SUBJECT_LABELS, SUPPORT_STATUS_LABELS,} from "../constants/support";
 
+import type { SupportStatus } from "../constants/support";
+
+import useAdminSupport from "../hooks/useAdminSupport";
 import styles from "./SupportTable.module.scss";
 
-interface SupportTableProps {
-  onPatch?: (id: string, status: SupportStatus) => void;
-  onDelete?: (id: string) => void;
-}
+export default function SupportTable() {
+  const { tickets, search, currentPage, pagination,
+    loading,  updatingId,  deletingId,  error,
+    handleSearch, handlePageChange, handleUpdateStatus,
+    handleDeleteTicket,
+  } = useAdminSupport();
 
-const ITEMS_PER_PAGE = 5;
-
-export default function SupportTable({
-  onPatch,
-  onDelete,
-}: SupportTableProps) {
-  const [tickets, setTickets] = useState<SupportTicket[]>(
-    SUPPORT_TICKETS
-  );
-
-  const [search, setSearch] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
-
-  const filteredTickets = tickets.filter((ticket) => {
-    const query = search.toLowerCase();
-
-    return (
-      ticket.name.toLowerCase().includes(query) ||
-      ticket.email.toLowerCase().includes(query) ||
-      ticket.subject.toLowerCase().includes(query) ||
-      ticket.id.toLowerCase().includes(query)
-    );
-  });
-
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredTickets.length / ITEMS_PER_PAGE)
-  );
-
-  const paginatedTickets = filteredTickets.slice(
-    (currentPage - 1) * ITEMS_PER_PAGE,
-    currentPage * ITEMS_PER_PAGE
-  );
-
-  const handlePatch = (ticket: SupportTicket) => {
+  const handlePatch = async (
+    ticketId: string,
+    currentStatus: SupportStatus
+  ) => {
     const nextStatus: SupportStatus =
-      ticket.status === "OPEN"
+      currentStatus === "OPEN"
         ? "IN_PROGRESS"
-        : ticket.status === "IN_PROGRESS"
+        : currentStatus === "IN_PROGRESS"
           ? "RESOLVED"
           : "OPEN";
 
-    onPatch?.(ticket.id, nextStatus);
-
-    setTickets((previous) =>
-      previous.map((item) =>
-        item.id === ticket.id
-          ? { ...item, status: nextStatus }
-          : item
-      )
-    );
+    await handleUpdateStatus(ticketId, nextStatus);
   };
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (ticketId: string) => {
     const confirmed = window.confirm(
       "Are you sure you want to delete this support ticket?"
     );
 
     if (!confirmed) return;
 
-    onDelete?.(id);
-
-    setTickets((previous) =>
-      previous.filter((ticket) => ticket.id !== id)
-    );
-
-    setCurrentPage(1);
+    await handleDeleteTicket(ticketId);
   };
 
   const getStatusClass = (status: SupportStatus) => {
@@ -108,6 +56,26 @@ export default function SupportTable({
     }
   };
 
+  const formatDate = (date: string) => {
+    if (!date) return "—";
+
+    return new Date(date).toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+  };
+
+  const startItem =
+    pagination.totalTickets === 0
+      ? 0
+      : (currentPage - 1) * pagination.limit + 1;
+
+  const endItem = Math.min(
+    currentPage * pagination.limit,
+    pagination.totalTickets
+  );
+
   return (
     <section className={styles.tableSection}>
       <div className={styles.tableHeader}>
@@ -123,13 +91,18 @@ export default function SupportTable({
             type="text"
             placeholder="Search tickets..."
             value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-              setCurrentPage(1);
-            }}
+            onChange={(event) =>
+              handleSearch(event.target.value)
+            }
           />
         </div>
       </div>
+
+      {error && (
+        <p className={styles.errorMessage} role="alert">
+          {error}
+        </p>
+      )}
 
       <div className={styles.tableWrapper}>
         <table>
@@ -146,76 +119,92 @@ export default function SupportTable({
           </thead>
 
           <tbody>
-            {paginatedTickets.length > 0 ? (
-              paginatedTickets.map((ticket) => (
-                <tr key={ticket.id}>
-                  <td className={styles.ticketId}>
-                    {ticket.id}
-                  </td>
+            {loading ? (
+              <tr>
+                <td colSpan={7} className={styles.emptyState}>
+                  Loading support requests...
+                </td>
+              </tr>
+            ) : tickets.length > 0 ? (
+              tickets.map((ticket) => {
+                const isUpdating = updatingId === ticket._id;
+                const isDeleting = deletingId === ticket._id;
+                const isBusy = isUpdating || isDeleting;
 
-                  <td>
-                    <div className={styles.userInfo}>
-                      <strong>{ticket.name}</strong>
-                      <span>{ticket.email}</span>
-                    </div>
-                  </td>
+                return (
+                  <tr key={ticket._id}>
+                    <td className={styles.ticketId}>
+                      {ticket._id.slice(-8).toUpperCase()}
+                    </td>
 
-                  <td>
-                    <span className={styles.subject}>
-                      {ticket.subject}
-                    </span>
-                  </td>
+                    <td>
+                      <div className={styles.userInfo}>
+                        <strong>{ticket.name}</strong>
+                        <span>{ticket.email}</span>
+                      </div>
+                    </td>
 
-                  <td>
-                    <p
-                      className={styles.message}
-                      title={ticket.message}
-                    >
-                      {ticket.message}
-                    </p>
-                  </td>
+                    <td>
+                      <span className={styles.subject}>
+                        {SUPPORT_SUBJECT_LABELS[ticket.subject]}
+                      </span>
+                    </td>
 
-                  <td className={styles.date}>
-                    {ticket.createdAt}
-                  </td>
-
-                  <td>
-                    <span
-                      className={`${styles.status} ${getStatusClass(
-                        ticket.status
-                      )}`}
-                    >
-                      {ticket.status.replace("_", " ")}
-                    </span>
-                  </td>
-
-                  <td>
-                    <div className={styles.actions}>
-                      <button
-                        type="button"
-                        className={styles.patchButton}
-                        onClick={() => handlePatch(ticket)}
-                        title="Update ticket status"
-                        aria-label={`Update ${ticket.id}`}
+                    <td>
+                      <p
+                        className={styles.message}
+                        title={ticket.message}
                       >
-                        <Pencil size={16} />
-                        PATCH
-                      </button>
+                        {ticket.message}
+                      </p>
+                    </td>
 
-                      <button
-                        type="button"
-                        className={styles.deleteButton}
-                        onClick={() => handleDelete(ticket.id)}
-                        title="Delete ticket"
-                        aria-label={`Delete ${ticket.id}`}
+                    <td className={styles.date}>
+                      {formatDate(ticket.createdAt)}
+                    </td>
+
+                    <td>
+                      <span
+                        className={`${styles.status} ${getStatusClass(
+                          ticket.status
+                        )}`}
                       >
-                        <Trash2 size={16} />
-                        DELETE
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))
+                        {SUPPORT_STATUS_LABELS[ticket.status]}
+                      </span>
+                    </td>
+
+                    <td>
+                      <div className={styles.actions}>
+                        <button
+                          type="button"
+                          className={styles.patchButton}
+                          onClick={() =>
+                            handlePatch(ticket._id, ticket.status)
+                          }
+                          disabled={isBusy}
+                          title="Update ticket status"
+                          aria-label={`Update ${ticket._id}`}
+                        >
+                          <Pencil size={16} />
+                          {isUpdating ? "UPDATING..." : "PATCH"}
+                        </button>
+
+                        <button
+                          type="button"
+                          className={styles.deleteButton}
+                          onClick={() => handleDelete(ticket._id)}
+                          disabled={isBusy}
+                          title="Delete ticket"
+                          aria-label={`Delete ${ticket._id}`}
+                        >
+                          <Trash2 size={16} />
+                          {isDeleting ? "DELETING..." : "DELETE"}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
             ) : (
               <tr>
                 <td colSpan={7} className={styles.emptyState}>
@@ -229,40 +218,30 @@ export default function SupportTable({
 
       <div className={styles.pagination}>
         <span>
-          Showing{" "}
-          {filteredTickets.length === 0
-            ? 0
-            : (currentPage - 1) * ITEMS_PER_PAGE + 1}
-          {" - "}
-          {Math.min(
-            currentPage * ITEMS_PER_PAGE,
-            filteredTickets.length
-          )}{" "}
-          of {filteredTickets.length} tickets
+          Showing {startItem} - {endItem} of{" "}
+          {pagination.totalTickets} tickets
         </span>
 
         <div className={styles.paginationActions}>
           <button
             type="button"
-            disabled={currentPage === 1}
-            onClick={() =>
-              setCurrentPage((page) => page - 1)
-            }
+            disabled={currentPage <= 1 || loading}
+            onClick={() => handlePageChange(currentPage - 1)}
             aria-label="Previous page"
           >
             <ChevronLeft size={18} />
           </button>
 
           <span>
-            {currentPage} / {totalPages}
+            {currentPage} / {Math.max(1, pagination.totalPages)}
           </span>
 
           <button
             type="button"
-            disabled={currentPage >= totalPages}
-            onClick={() =>
-              setCurrentPage((page) => page + 1)
+            disabled={
+              currentPage >= pagination.totalPages || loading
             }
+            onClick={() => handlePageChange(currentPage + 1)}
             aria-label="Next page"
           >
             <ChevronRight size={18} />

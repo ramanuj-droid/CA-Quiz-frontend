@@ -1,25 +1,46 @@
 
+"use client";
+
 import {
   Users,
   UserCheck,
   UserX,
 } from "lucide-react";
 
-import { USERS_KPI } from "../constants/users";
+import useAdminUsers from "../hooks/useAdminUsers";
 import styles from "./UsersKpi.module.scss";
 
-const KPI_ICONS = {
-  Users,
-  UserCheck,
-  UserX,
-};
+const KPI_CONFIG = [
+  {
+    id: "total",
+    label: "Total Users",
+    description: "Total registered accounts",
+    icon: Users,
+    key: "totalUsers",
+  },
+  {
+    id: "active",
+    label: "Active Users",
+    description: "Currently active accounts",
+    icon: UserCheck,
+    key: "activeUsers",
+  },
+  {
+    id: "inactive",
+    label: "Inactive Users",
+    description: "Inactive accounts",
+    icon: UserX,
+    key: "inactiveUsers",
+  },
+] as const;
 
 export default function UsersKpi() {
+  const { kpi, kpiLoading } = useAdminUsers();
+
   return (
     <section className={styles.kpiGrid}>
-      {USERS_KPI.map((item) => {
-        const Icon =
-          KPI_ICONS[item.icon as keyof typeof KPI_ICONS];
+      {KPI_CONFIG.map((item) => {
+        const Icon = item.icon;
 
         return (
           <article className={styles.kpiCard} key={item.id}>
@@ -29,7 +50,7 @@ export default function UsersKpi() {
               </div>
 
               <span className={styles.kpiValue}>
-                {item.value}
+                {kpiLoading ? "..." : kpi[item.key].toLocaleString("en-IN")}
               </span>
             </div>
 

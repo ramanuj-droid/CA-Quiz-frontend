@@ -1,51 +1,73 @@
+
 "use client";
 
 import { useState } from "react";
-import { Target, SlidersHorizontal, GraduationCap, CalendarDays,
-  Tag, ChartNoAxesColumnIncreasing, Layers3, ChevronDown, Play,
+
+import {
+  Target,
+  SlidersHorizontal,
+  GraduationCap,
+  Layers3,
+  ChevronDown,
+  Play,
 } from "lucide-react";
+
+import type {  ExamType,  QuestionCount,} from "../../quiz/services/quiz.services";
 
 import styles from "./QuizSetup.module.scss";
 
 export interface QuizFilters {
-  exam: string;
-  period: string;
-  topic: string;
-  difficulty: string;
-  questionCount: number;
+  exam: ExamType;
+  questionCount: QuestionCount;
 }
 
 interface QuizSetupProps {
-  onStart?: (filters: QuizFilters) => void;
+  onStart: (filters: QuizFilters) => void | Promise<void>;
 }
 
-const EXAM_OPTIONS = [ "All Exams", "UPSC CSE", "SSC CGL", "SSC CHSL",
-  "IBPS PO", "SBI PO", "Railway RRB", "State PSC", "Defence", "Teaching", "CUET",
+const EXAM_OPTIONS: {
+  label: string;
+  value: ExamType;
+}[] = [
+  { label: "UPSC CSE", value: "UPSC" },
+  { label: "SSC CGL", value: "SSC_CGL" },
+  { label: "SSC CHSL", value: "SSC_CHSL" },
+  { label: "SSC MTS", value: "SSC_MTS" },
+  { label: "Banking", value: "BANKING" },
+  { label: "Railway", value: "RAILWAY" },
 ];
 
-const PERIOD_OPTIONS = [  "Today",  "Last 7 Days","Last 30 Days",  "Last 3 Months","Last 6 Months",  "Last 1 Year",];
-
-const TOPIC_OPTIONS = [ "All Topics", "National Affairs", "International Affairs", "Economy", "Science & Technology",
-  "Sports", "Awards & Honours", "Appointments", "Environment", "Government Schemes", "Important Days",
-];
-
-const DIFFICULTY_OPTIONS = [ "All Levels", "Easy", "Medium", "Hard",];
+const QUESTION_COUNTS: QuestionCount[] = [5, 10, 20];
 
 export default function QuizSetup({ onStart }: QuizSetupProps) {
-  const [exam, setExam] = useState("All Exams");
-  const [period, setPeriod] = useState("Last 7 Days");
-  const [topic, setTopic] = useState("All Topics");
-  const [difficulty, setDifficulty] = useState("All Levels");
-  const [questionCount, setQuestionCount] = useState(10);
+  const [exam, setExam] = useState<ExamType>("UPSC");
+  const [questionCount, setQuestionCount] =
+    useState<QuestionCount>(10);
 
-  const handleStart = () => {
-    onStart?.({
-      exam,
-      period,
-      topic,
-      difficulty,
-      questionCount,
-    });
+  const [isStarting, setIsStarting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleStart = async () => {
+    if (isStarting) return;
+
+    try {
+      setIsStarting(true);
+      setError(null);
+
+      await onStart({
+        exam,
+        questionCount,
+      });
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Unable to start the quiz. Please try again.";
+
+      setError(message);
+    } finally {
+      setIsStarting(false);
+    }
   };
 
   return (
@@ -61,7 +83,7 @@ export default function QuizSetup({ onStart }: QuizSetupProps) {
 
           <div className={styles.customizeBadge}>
             <SlidersHorizontal size={17} />
-            <span>Customize your quiz with filters</span>
+            <span>Customize your quiz</span>
           </div>
         </div>
 
@@ -79,83 +101,21 @@ export default function QuizSetup({ onStart }: QuizSetupProps) {
               <select
                 id="exam"
                 value={exam}
-                onChange={(e) => setExam(e.target.value)}
+                disabled={isStarting}
+                onChange={(e) =>
+                  setExam(e.target.value as ExamType)
+                }
               >
                 {EXAM_OPTIONS.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
+                  <option
+                    key={option.value}
+                    value={option.value}
+                  >
+                    {option.label}
                   </option>
                 ))}
               </select>
-              <ChevronDown />
-            </div>
-          </div>
 
-          {/* Time Period */}
-          <div className={styles.filterGroup}>
-            <label htmlFor="period">
-              <CalendarDays />
-              <span>Time Period</span>
-            </label>
-
-            <div className={styles.selectWrapper}>
-              <select
-                id="period"
-                value={period}
-                onChange={(e) => setPeriod(e.target.value)}
-              >
-                {PERIOD_OPTIONS.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown />
-            </div>
-          </div>
-
-          {/* Topic */}
-          <div className={styles.filterGroup}>
-            <label htmlFor="topic">
-              <Tag />
-              <span>Topic / Category</span>
-            </label>
-
-            <div className={styles.selectWrapper}>
-              <select
-                id="topic"
-                value={topic}
-                onChange={(e) => setTopic(e.target.value)}
-              >
-                {TOPIC_OPTIONS.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown />
-            </div>
-          </div>
-
-          {/* Difficulty */}
-          <div className={styles.filterGroup}>
-            <label htmlFor="difficulty">
-              <ChartNoAxesColumnIncreasing />
-              <span>Difficulty</span>
-            </label>
-
-            <div className={styles.selectWrapper}>
-              <select
-                id="difficulty"
-                value={difficulty}
-                onChange={(e) => setDifficulty(e.target.value)}
-              >
-                {DIFFICULTY_OPTIONS.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
               <ChevronDown />
             </div>
           </div>
@@ -168,12 +128,15 @@ export default function QuizSetup({ onStart }: QuizSetupProps) {
             </label>
 
             <div className={styles.questionSelector}>
-              {[5, 10, 20].map((count) => (
+              {QUESTION_COUNTS.map((count) => (
                 <button
                   key={count}
                   type="button"
+                  disabled={isStarting}
                   className={
-                    questionCount === count ? styles.selected : ""
+                    questionCount === count
+                      ? styles.selected
+                      : ""
                   }
                   onClick={() => setQuestionCount(count)}
                   aria-pressed={questionCount === count}
@@ -186,15 +149,34 @@ export default function QuizSetup({ onStart }: QuizSetupProps) {
 
         </div>
 
+        {/* Error */}
+        {error && (
+          <p role="alert" className={styles.errorMessage}>
+            {error}
+          </p>
+        )}
+
         {/* Start Button */}
         <div className={styles.startWrapper}>
           <button
             type="button"
             className={styles.startButton}
             onClick={handleStart}
+            disabled={isStarting}
           >
-            <span>Start Quiz</span>
-            <Play size={19} fill="currentColor" />
+            {isStarting ? (
+              <>
+                <span>Generating Quiz...</span>
+                <span className={styles.countdownNumber}>
+                  ...
+                </span>
+              </>
+            ) : (
+              <>
+                <span>Start Quiz</span>
+                <Play size={19} fill="currentColor" />
+              </>
+            )}
           </button>
         </div>
 

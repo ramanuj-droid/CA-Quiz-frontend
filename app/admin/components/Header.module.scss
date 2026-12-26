@@ -148,6 +148,82 @@
   }
 }
 
+
+.profileWrapper {
+  position: relative;
+}
+
+.profileDropdown {
+  position: absolute;
+  top: calc(100% + 14px);
+  right: 0;
+  width: 245px;
+  padding: 10px;
+  background: #ffffff;
+  border: 1px solid #eeebf5;
+  border-radius: 13px;
+  box-shadow: 0 12px 35px rgba(35, 25, 75, 0.12);
+  z-index: 100;
+}
+
+.dropdownUser {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px;
+
+  strong {
+    font-size: 14px;
+    color: #29243c;
+  }
+
+  span {
+    font-size: 12px;
+    color: #89849a;
+    overflow-wrap: anywhere;
+  }
+}
+
+.dropdownDivider {
+  height: 1px;
+  background: #eeebf5;
+  margin: 7px 0;
+}
+
+.dropdownItem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #514b66;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: #f6f4ff;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.logoutItem {
+  color: #dc4848;
+
+  &:hover {
+    background: #fff1f1;
+  }
+}
+
+
 @media (max-width: 480px) {
   .header {
     padding: 0 12px;

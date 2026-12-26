@@ -1,38 +1,24 @@
 
 "use client";
 
-import {
-  Clock3,
-  Volume2,
-  VolumeX,
-  Headphones,
-  Zap,
-} from "lucide-react";
+import { Clock3, Zap } from "lucide-react";
 
 import styles from "./QuizHeader.module.scss";
 
 interface QuizHeaderProps {
   title?: string;
-  category?: string;
-  difficulty?: "EASY" | "MEDIUM" | "HARD";
   currentQuestion: number;
   totalQuestions: number;
   score: number;
   timeLeft?: number;
-  audioEnabled?: boolean;
-  onToggleAudio?: () => void;
 }
 
 export default function QuizHeader({
   title = "Daily Current Affairs Quiz",
-  category = "General Awareness",
-  difficulty = "MEDIUM",
   currentQuestion,
   totalQuestions,
   score,
   timeLeft = 900,
-  audioEnabled = true,
-  onToggleAudio,
 }: QuizHeaderProps) {
   const progress =
     totalQuestions > 0
@@ -48,73 +34,53 @@ export default function QuizHeader({
     ).padStart(2, "0")}`;
   };
 
-  const difficultyClass = {
-    EASY: styles.easy,
-    MEDIUM: styles.medium,
-    HARD: styles.hard,
-  }[difficulty];
-
   return (
     <section className={styles.quizHeader}>
-      <div className={styles.topSection}>
-        <div className={styles.titleSection}>
-          <div className={styles.titleIcon}>
-            <Zap size={22} />
+      {/* Title */}
+      <div className={styles.headerTop}>
+        <div className={styles.titleIcon}>
+          <Zap size={21} />
+        </div>
+
+        <h1>{title}</h1>
+      </div>
+
+      {/* Score and Timer */}
+      <div className={styles.headerStats}>
+        <div className={styles.statCard}>
+          <div className={styles.statIcon}>
+            <Zap size={17} />
           </div>
 
-          <div>
-            <h1>{title}</h1>
-            <p>Stay sharp. Keep learning.</p>
+          <div className={styles.statContent}>
+            <span>Your Score</span>
+            <strong>{score} pts</strong>
           </div>
         </div>
 
-        <div className={styles.headerStats}>
-          <div className={styles.statCard}>
-            <span className={styles.statIcon}>
-              <Zap size={17} />
-            </span>
-            <div>
-              <small>Your Score</small>
-              <strong>{score} pts</strong>
-            </div>
+        <div className={styles.statCard}>
+          <div className={styles.statIcon}>
+            <Clock3 size={17} />
           </div>
 
-          <div className={styles.statCard}>
-            <span className={styles.statIcon}>
-              <Clock3 size={17} />
-            </span>
-            <div>
-              <small>Time Remaining</small>
-              <strong>{formatTime(timeLeft)}</strong>
-            </div>
+          <div className={styles.statContent}>
+            <span>Time Remaining</span>
+            <strong>{formatTime(timeLeft)}</strong>
           </div>
-
-          <button
-            type="button"
-            className={styles.audioButton}
-            onClick={onToggleAudio}
-            aria-label={audioEnabled ? "Mute audio" : "Enable audio"}
-            title={audioEnabled ? "Mute audio" : "Enable audio"}
-          >
-            {audioEnabled ? (
-              <Volume2 size={20} />
-            ) : (
-              <VolumeX size={20} />
-            )}
-          </button>
         </div>
       </div>
 
+      {/* Progress */}
       <div className={styles.progressSection}>
         <div className={styles.progressInfo}>
-          <div className={styles.questionCount}>
+          <span>
             Question <strong>{currentQuestion}</strong> of{" "}
             <strong>{totalQuestions}</strong>
-          </div>
+          </span>
 
-          <div className={styles.progressPercentage}>
-            {Math.round(progress)}% completed
-          </div>
+          <span className={styles.progressPercentage}>
+            {Math.round(progress)}%
+          </span>
         </div>
 
         <div
@@ -123,23 +89,13 @@ export default function QuizHeader({
           aria-valuenow={Math.round(progress)}
           aria-valuemin={0}
           aria-valuemax={100}
+          aria-label="Quiz progress"
         >
           <div
             className={styles.progressFill}
             style={{ width: `${progress}%` }}
           />
         </div>
-      </div>
-
-      <div className={styles.metaSection}>
-        <div className={styles.metaItem}>
-          <Headphones size={17} />
-          <span>{category}</span>
-        </div>
-
-        <span className={`${styles.difficultyBadge} ${difficultyClass}`}>
-          {difficulty}
-        </span>
       </div>
     </section>
   );

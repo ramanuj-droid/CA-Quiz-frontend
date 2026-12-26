@@ -1,212 +1,260 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import QuizHeader from "./components/QuizHeader";
-import QuestionSection, {
-  type QuestionOption,
-} from "./components/QuestionSection";
-import QuizFooter from "./components/QuizFooter";
+import QuestionSection from "./components/QuestionSection";
+
+import { useQuizContext } from "../context/QuizContext";
+
+import type { OptionValue } from "./services/quiz.services";
 
 import styles from "./quiz.module.scss";
 
-interface QuizQuestion {
-  id: number;
-  question: string;
-  options: QuestionOption[];
+const QUIZ_DURATION = 15 * 60;
+const FEEDBACK_DELAY = 1200;
+
+interface AnswerFeedback {
+  isCorrect: boolean;
   correctAnswer: string;
   explanation: string;
 }
 
-const SAMPLE_QUESTIONS: QuizQuestion[] = [
-  {
-    id: 1,
-    question:
-      "Which organisation publishes the World Economic Outlook report?",
-    options: [
-      { value: "A", label: "World Bank" },
-      { value: "B", label: "International Monetary Fund" },
-      { value: "C", label: "United Nations" },
-      { value: "D", label: "World Trade Organization" },
-    ],
-    correctAnswer: "B",
-    explanation:
-      "The International Monetary Fund publishes the World Economic Outlook report, which analyses global economic developments.",
-  },
-  {
-    id: 2,
-    question:
-      "Which gas is primarily responsible for the greenhouse effect caused by human activities?",
-    options: [
-      { value: "A", label: "Oxygen" },
-      { value: "B", label: "Nitrogen" },
-      { value: "C", label: "Carbon dioxide" },
-      { value: "D", label: "Hydrogen" },
-    ],
-    correctAnswer: "C",
-    explanation:
-      "Carbon dioxide is a major human-caused greenhouse gas, primarily released through fossil fuel combustion and deforestation.",
-  },
-  {
-    id: 3,
-    question:
-      "What is the primary objective of India's Digital India initiative?",
-    options: [
-      { value: "A", label: "Digital infrastructure and services" },
-      { value: "B", label: "Increasing agricultural exports" },
-      { value: "C", label: "Expanding railway networks" },
-      { value: "D", label: "Promoting traditional industries" },
-    ],
-    correctAnswer: "A",
-    explanation:
-      "Digital India aims to transform India into a digitally empowered society and knowledge economy.",
-  },
-  {
-    id: 4,
-    question:
-      "Which institution is responsible for regulating monetary policy in India?",
-    options: [
-      { value: "A", label: "SEBI" },
-      { value: "B", label: "NITI Aayog" },
-      { value: "C", label: "Ministry of Finance" },
-      { value: "D", label: "Reserve Bank of India" },
-    ],
-    correctAnswer: "D",
-    explanation:
-      "The Reserve Bank of India is India's central bank and is responsible for monetary policy.",
-  },
-  {
-    id: 5,
-    question:
-      "Which international organisation is primarily associated with global public health?",
-    options: [
-      { value: "A", label: "WHO" },
-      { value: "B", label: "UNESCO" },
-      { value: "C", label: "ILO" },
-      { value: "D", label: "WTO" },
-    ],
-    correctAnswer: "A",
-    explanation:
-      "The World Health Organization is the United Nations agency responsible for international public health.",
-  },
-];
-
-const QUIZ_DURATION = 15 * 60;
-
 export default function QuizPage() {
   const router = useRouter();
 
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
-  const [answerSubmitted, setAnswerSubmitted] = useState(false);
-  const [score, setScore] = useState(0);
-  const [timeLeft, setTimeLeft] = useState(QUIZ_DURATION);
-  const [audioEnabled, setAudioEnabled] = useState(true);
-  const [isFinished, setIsFinished] = useState(false);
+  const {
+    quizId,
+    exam,
+    questions,
+    selectedAnswers,
+    result,
+    selectAnswer,
+    submitQuiz,
+    checkAnswer,
+    isSubmitting,
+    error,
+  } = useQuizContext();
 
-  const questions = SAMPLE_QUESTIONS;
-  const currentQuestion = questions[currentQuestionIndex];
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(QUIZ_DURATION);
+  const [feedback, setFeedback] = useState<AnswerFeedback | null>(null);
+  const [isCheckingAnswer, setIsCheckingAnswer] = useState(false);
+  const [submissionError, setSubmissionError] = useState<string | null>(null);
+
+  const autoSubmitStarted = useRef(false);
+  const answerProcessing = useRef(false);
+  const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const totalQuestions = questions.length;
+  const currentQuestion = questions[currentQuestionIndex];
+
+  const selectedAnswer = currentQuestion
+    ? selectedAnswers[currentQuestion.questionId] ?? null
+    : null;
+
+  const isFinished = result !== null;
 
   useEffect(() => {
-    if (isFinished) return;
+    if (!quizId || questions.length === 0) {
+      router.replace("/website");
+    }
+  }, [quizId, questions.length, router]);
 
-    const timer = setInterval(() => {
-      setTimeLeft((previous) => {
-        if (previous <= 1) {
-          clearInterval(timer);
-          setIsFinished(true);
-          return 0;
-        }
+  // Quiz timer.
+  useEffect(() => {
+    if (isFinished || !quizId) return;
 
-        return previous - 1;
-      });
+    const timer = window.setInterval(() => {
+      setTimeLeft((previous) => Math.max(0, previous - 1));
     }, 1000);
 
-    return () => clearInterval(timer);
-  }, [isFinished]);
+    return () => window.clearInterval(timer);
+  }, [isFinished, quizId]);
 
-  const handleSubmitAnswer = () => {
-    if (!selectedAnswer || answerSubmitted) return;
-
-    if (selectedAnswer === currentQuestion.correctAnswer) {
-      setScore((previous) => previous + 1);
-    }
-
-    setAnswerSubmitted(true);
-  };
-
-  const handleNextQuestion = () => {
-    if (!answerSubmitted) return;
-
-    if (currentQuestionIndex === totalQuestions - 1) {
-      setIsFinished(true);
+  // Automatically submit when time expires.
+  useEffect(() => {
+    if (
+      timeLeft !== 0 ||
+      isFinished ||
+      isSubmitting ||
+      !quizId ||
+      autoSubmitStarted.current
+    ) {
       return;
     }
 
-    setCurrentQuestionIndex((previous) => previous + 1);
-    setSelectedAnswer(null);
-    setAnswerSubmitted(false);
+    autoSubmitStarted.current = true;
+
+    const handleTimeoutSubmission = async () => {
+      try {
+        setSubmissionError(null);
+        await submitQuiz();
+      } catch (err) {
+        autoSubmitStarted.current = false;
+
+        setSubmissionError(
+          err instanceof Error
+            ? err.message
+            : "Automatic submission failed. Please try again."
+        );
+      }
+    };
+
+    void handleTimeoutSubmission();
+  }, [timeLeft, isFinished, isSubmitting, quizId, submitQuiz]);
+
+  // Clean up pending feedback timer.
+  useEffect(() => {
+    return () => {
+      if (feedbackTimer.current) {
+        clearTimeout(feedbackTimer.current);
+      }
+    };
+  }, []);
+
+  const handleSelectAnswer = async (value: string) => {
+    if (
+      isFinished ||
+      isSubmitting ||
+      isCheckingAnswer ||
+      feedback ||
+      answerProcessing.current ||
+      !currentQuestion
+    ) {
+      return;
+    }
+
+    if (!["A", "B", "C", "D"].includes(value)) return;
+
+    answerProcessing.current = true;
+    setIsCheckingAnswer(true);
+    setSubmissionError(null);
+
+    const answer = value as OptionValue;
+
+    selectAnswer(currentQuestion.questionId, answer);
+
+    try {
+      const response = await checkAnswer(
+        currentQuestion.questionId,
+        answer
+      );
+
+      const answerFeedback: AnswerFeedback = {
+        isCorrect: response.isCorrect,
+        correctAnswer: response.correctAnswer,
+        explanation: response.explanation,
+      };
+
+      setFeedback(answerFeedback);
+
+      feedbackTimer.current = setTimeout(async () => {
+        setFeedback(null);
+        answerProcessing.current = false;
+
+        if (currentQuestionIndex < totalQuestions - 1) {
+          setCurrentQuestionIndex((previous) => previous + 1);
+          return;
+        }
+
+        // Final answer: automatically submit.
+        if (autoSubmitStarted.current) return;
+
+        autoSubmitStarted.current = true;
+
+        try {
+          await submitQuiz();
+        } catch (err) {
+          autoSubmitStarted.current = false;
+
+          setSubmissionError(
+            err instanceof Error
+              ? err.message
+              : "Unable to submit quiz. Please try again."
+          );
+        }
+      }, FEEDBACK_DELAY);
+    } catch (err) {
+      answerProcessing.current = false;
+
+      setSubmissionError(
+        err instanceof Error
+          ? err.message
+          : "Unable to check your answer. Please try again."
+      );
+    } finally {
+      setIsCheckingAnswer(false);
+    }
   };
 
-  const handleExitQuiz = () => {
-    router.push("/");
+  const handleBackToHome = () => {
+    router.push("/website");
   };
 
-  const formatTime = (seconds: number) => {
-    const minutes = Math.floor(seconds / 60);
-    const remainingSeconds = seconds % 60;
+  if (!quizId || !currentQuestion || totalQuestions === 0) {
+    return null;
+  }
 
-    return `${String(minutes).padStart(2, "0")}:${String(
-      remainingSeconds
-    ).padStart(2, "0")}`;
-  };
-
-  if (isFinished) {
+  // Result screen.
+  if (isFinished && result) {
     return (
       <main className={styles.quizPage}>
         <section className={styles.resultCard}>
           <div className={styles.resultIcon}>🏆</div>
 
-          <p className={styles.resultEyebrow}>QUIZ COMPLETED</p>
+          <p className={styles.resultEyebrow}>
+            QUIZ COMPLETED
+          </p>
 
           <h1>Great effort!</h1>
 
           <p className={styles.resultDescription}>
-            You have completed today's current affairs practice quiz.
+            You have completed your current affairs practice quiz.
           </p>
 
           <div className={styles.resultScore}>
             <span>Your Score</span>
             <strong>
-              {score} / {totalQuestions}
+              {result.score} / {result.totalQuestions}
             </strong>
           </div>
 
           <div className={styles.resultStats}>
             <div>
-              <strong>{score}</strong>
+              <strong>{result.correct}</strong>
               <span>Correct</span>
             </div>
 
             <div>
-              <strong>{totalQuestions - score}</strong>
-              <span>Incorrect / Unanswered</span>
+              <strong>{result.wrong}</strong>
+              <span>Incorrect</span>
             </div>
 
             <div>
-              <strong>
-                {Math.round((score / totalQuestions) * 100)}%
-              </strong>
+              <strong>{result.unanswered}</strong>
+              <span>Unanswered</span>
+            </div>
+          </div>
+
+          <div className={styles.resultStats}>
+            <div>
+              <strong>{result.attempted}</strong>
+              <span>Attempted</span>
+            </div>
+
+            <div>
+              <strong>{result.percentage}%</strong>
               <span>Accuracy</span>
             </div>
           </div>
 
           <button
+            type="button"
             className={styles.restartButton}
-            onClick={() => router.push("/")}
+            onClick={handleBackToHome}
           >
             Back to Home
           </button>
@@ -219,17 +267,11 @@ export default function QuizPage() {
     <main className={styles.quizPage}>
       <div className={styles.quizContainer}>
         <QuizHeader
-          title="Daily Current Affairs Quiz"
-          category="General Awareness"
-          difficulty="MEDIUM"
+          title={`${exam ?? "Current Affairs"} Quiz`}
           currentQuestion={currentQuestionIndex + 1}
           totalQuestions={totalQuestions}
-          score={score}
+          score={0}
           timeLeft={timeLeft}
-          audioEnabled={audioEnabled}
-          onToggleAudio={() =>
-            setAudioEnabled((previous) => !previous)
-          }
         />
 
         <QuestionSection
@@ -237,28 +279,29 @@ export default function QuizPage() {
           question={currentQuestion.question}
           options={currentQuestion.options}
           selectedAnswer={selectedAnswer}
-          onSelectAnswer={setSelectedAnswer}
-          answerSubmitted={answerSubmitted}
-          correctAnswer={
-            answerSubmitted ? currentQuestion.correctAnswer : undefined
-          }
-          explanation={
-            answerSubmitted ? currentQuestion.explanation : undefined
-          }
+          onSelectAnswer={handleSelectAnswer}
+          answerSubmitted={feedback !== null}
+          correctAnswer={feedback?.correctAnswer}
+          explanation={feedback?.explanation}
+          isCorrect={feedback?.isCorrect}
         />
 
-        <QuizFooter
-          selectedAnswer={selectedAnswer}
-          answerSubmitted={answerSubmitted}
-          isLastQuestion={currentQuestionIndex === totalQuestions - 1}
-          onSubmitAnswer={handleSubmitAnswer}
-          onNextQuestion={handleNextQuestion}
-          onExitQuiz={handleExitQuiz}
-        />
+        {(submissionError || error) && (
+          <p role="alert" className={styles.errorMessage}>
+            {submissionError || error}
+          </p>
+        )}
 
         <div className={styles.quizBottomNote}>
-          <span>CurrentAffairQuiz</span>
-          <span>Stay focused. Keep learning.</span>
+          <span>
+            {isCheckingAnswer
+              ? "Checking your answer..."
+              : feedback
+                ? feedback.isCorrect
+                  ? "Correct! Moving to the next question..."
+                  : "Not quite! Moving to the next question..."
+                : "Select one answer to continue."}
+          </span>
         </div>
       </div>
     </main>

@@ -1,7 +1,6 @@
 
 "use client";
 
-import { useState } from "react";
 import {
   Search,
   Trash2,
@@ -9,62 +8,62 @@ import {
   ChevronRight,
 } from "lucide-react";
 
-import {
-  USERS_DATA,
-  AdminUser,
-} from "../constants/users";
-
+import useAdminUsers from "../hooks/useAdminUsers";
 import styles from "./UsersTable.module.scss";
 
-const ITEMS_PER_PAGE = 5;
-
 export default function UsersTable() {
-  const [users, setUsers] = useState<AdminUser[]>(USERS_DATA);
-  const [search, setSearch] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
+  const {
+    users,
+    pagination,
+    search,
+    currentPage,
+    loading,
+    deletingId,
+    error,
+    handleSearch,
+    handlePageChange,
+    handleDeleteUser,
+  } = useAdminUsers();
 
-  const filteredUsers = users.filter((user) => {
-    const query = search.toLowerCase();
+  const totalUsers = pagination?.totalUsers ?? 0;
+  const limit = pagination?.limit ?? 10;
+  const totalPages = pagination?.totalPages ?? 0;
 
-    return (
-      user.email.toLowerCase().includes(query) ||
-      user.id.toLowerCase().includes(query) ||
-      user.status.toLowerCase().includes(query)
-    );
-  });
+  const startItem =
+    totalUsers === 0
+      ? 0
+      : (currentPage - 1) * limit + 1;
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredUsers.length / ITEMS_PER_PAGE)
+  const endItem = Math.min(
+    currentPage * limit,
+    totalUsers
   );
 
-  const paginatedUsers = filteredUsers.slice(
-    (currentPage - 1) * ITEMS_PER_PAGE,
-    currentPage * ITEMS_PER_PAGE
-  );
-
-  const handleDelete = (id: string) => {
+  const handleDelete = async (
+    id: string,
+    email: string
+  ) => {
     const confirmed = window.confirm(
-      "Are you sure you want to delete this user?"
+      `Are you sure you want to delete ${email}? This action cannot be undone.`
     );
 
     if (!confirmed) return;
 
-    setUsers((previous) =>
-      previous.filter((user) => user.id !== id)
-    );
+    await handleDeleteUser(id);
+  };
 
-    setCurrentPage((page) =>
-      Math.min(
-        page,
-        Math.max(
-          1,
-          Math.ceil(
-            (filteredUsers.length - 1) / ITEMS_PER_PAGE
-          )
-        )
-      )
-    );
+  const formatDate = (date: string) => {
+    if (!date) return "—";
+
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) return "—";
+
+    return parsedDate.toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
   };
 
   return (
@@ -82,13 +81,18 @@ export default function UsersTable() {
             type="text"
             placeholder="Search users..."
             value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-              setCurrentPage(1);
-            }}
+            onChange={(event) =>
+              handleSearch(event.target.value)
+            }
           />
         </div>
       </div>
+
+      {error && (
+        <div className={styles.errorMessage}>
+          {error}
+        </div>
+      )}
 
       <div className={styles.tableWrapper}>
         <table>
@@ -103,11 +107,17 @@ export default function UsersTable() {
           </thead>
 
           <tbody>
-            {paginatedUsers.length > 0 ? (
-              paginatedUsers.map((user) => (
-                <tr key={user.id}>
+            {loading ? (
+              <tr>
+                <td colSpan={5} className={styles.emptyState}>
+                  Loading users...
+                </td>
+              </tr>
+            ) : users.length > 0 ? (
+              users.map((user) => (
+                <tr key={user._id}>
                   <td className={styles.userId}>
-                    {user.id}
+                    {user._id.slice(-8).toUpperCase()}
                   </td>
 
                   <td className={styles.email}>
@@ -115,18 +125,18 @@ export default function UsersTable() {
                   </td>
 
                   <td className={styles.date}>
-                    {user.createdAt}
+                    {formatDate(user.createdAt)}
                   </td>
 
                   <td>
                     <span
                       className={`${styles.status} ${
-                        user.status === "ACTIVE"
+                        user.isActive
                           ? styles.active
                           : styles.inactive
                       }`}
                     >
-                      {user.status}
+                      {user.isActive ? "ACTIVE" : "INACTIVE"}
                     </span>
                   </td>
 
@@ -135,12 +145,18 @@ export default function UsersTable() {
                       <button
                         type="button"
                         className={styles.deleteButton}
-                        onClick={() => handleDelete(user.id)}
+                        onClick={() =>
+                          handleDelete(user._id, user.email)
+                        }
+                        disabled={deletingId === user._id}
                         aria-label={`Delete ${user.email}`}
                         title="Delete user"
                       >
                         <Trash2 size={16} />
-                        DELETE
+
+                        {deletingId === user._id
+                          ? "DELETING..."
+                          : "DELETE"}
                       </button>
                     </div>
                   </td>
@@ -159,24 +175,15 @@ export default function UsersTable() {
 
       <div className={styles.pagination}>
         <span>
-          Showing{" "}
-          {filteredUsers.length === 0
-            ? 0
-            : (currentPage - 1) * ITEMS_PER_PAGE + 1}
-          {" - "}
-          {Math.min(
-            currentPage * ITEMS_PER_PAGE,
-            filteredUsers.length
-          )}{" "}
-          of {filteredUsers.length} users
+          Showing {startItem} - {endItem} of {totalUsers} users
         </span>
 
         <div className={styles.paginationActions}>
           <button
             type="button"
-            disabled={currentPage === 1}
+            disabled={currentPage <= 1 || loading}
             onClick={() =>
-              setCurrentPage((page) => page - 1)
+              handlePageChange(currentPage - 1)
             }
             aria-label="Previous page"
           >
@@ -184,14 +191,16 @@ export default function UsersTable() {
           </button>
 
           <span>
-            {currentPage} / {totalPages}
+            {currentPage} / {Math.max(1, totalPages)}
           </span>
 
           <button
             type="button"
-            disabled={currentPage >= totalPages}
+            disabled={
+              currentPage >= totalPages || loading
+            }
             onClick={() =>
-              setCurrentPage((page) => page + 1)
+              handlePageChange(currentPage + 1)
             }
             aria-label="Next page"
           >
