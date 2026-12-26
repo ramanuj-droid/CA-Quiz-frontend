@@ -1,0 +1,147 @@
+
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+  width: 100%;
+  margin: 26px 0 30px;
+}
+
+.kpiCard {
+  min-width: 0;
+  padding: 23px 21px;
+  background: #ffffff;
+  border: 1px solid #eae7f2;
+  border-radius: 19px;
+  box-shadow: 0 5px 18px rgba(31, 20, 70, 0.045);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(31, 20, 70, 0.09);
+  }
+}
+
+.kpiTop {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  min-width: 0;
+}
+
+.iconWrapper {
+  width: 57px;
+  height: 57px;
+  min-width: 57px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.kpiInformation {
+  min-width: 0;
+
+  h3 {
+    margin: 0 0 7px;
+    color: #39334f;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  h2 {
+    margin: 0;
+    color: #211a43;
+    font-size: clamp(25px, 2vw, 34px);
+    font-weight: 750;
+    line-height: 1.1;
+    letter-spacing: -0.8px;
+  }
+}
+
+.kpiBottom {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 24px;
+}
+
+.kpiChange {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.positive {
+  color: #16a34a;
+}
+
+.negative {
+  color: #e33b50;
+}
+
+.kpiDescription {
+  color: #625e70;
+  font-size: 13px;
+  font-weight: 450;
+}
+
+// Purple
+.purple {
+  .iconWrapper {
+    color: #8b35ed;
+    background: #f2e9ff;
+  }
+}
+
+// Blue
+.blue {
+  .iconWrapper {
+    color: #2584e8;
+    background: #eaf3ff;
+  }
+}
+
+// Pink
+.pink {
+  .iconWrapper {
+    color: #e83c91;
+    background: #ffebf5;
+  }
+}
+
+// Orange
+.orange {
+  .iconWrapper {
+    color: #ed941c;
+    background: #fff5e5;
+  }
+}
+
+// Responsive
+@media (max-width: 1200px) {
+  .kpiGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .kpiGrid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+    margin-top: 20px;
+  }
+
+  .kpiCard {
+    padding: 19px;
+  }
+
+  .kpiBottom {
+    margin-top: 18px;
+  }
+}
