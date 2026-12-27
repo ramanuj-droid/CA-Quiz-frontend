@@ -1,17 +1,8 @@
-
 import api from "../../services/api";
 
-// ==========================================
-// TYPES
-// ==========================================
+// ================ TYPES ==================
 
-export type ExamType =
-  | "UPSC"
-  | "SSC_CGL"
-  | "SSC_CHSL"
-  | "SSC_MTS"
-  | "BANKING"
-  | "RAILWAY";
+export type ExamType =  | "UPSC"  | "SSC_CGL"  | "SSC_CHSL"  | "SSC_MTS"  | "BANKING"  | "RAILWAY";
 
 export type QuestionCount = 5 | 10 | 20;
 export type OptionValue = "A" | "B" | "C" | "D";
@@ -37,7 +28,7 @@ export interface GenerateQuizPayload {
 export interface GenerateQuizResponse {
   quizId: string;
   exam: ExamType;
-  questionCount: number;
+  questionCount: QuestionCount;
   questions: QuizQuestion[];
   expiresIn: number;
 }
@@ -54,9 +45,7 @@ export interface CheckAnswerResponse {
   explanation: string;
 }
 
-// ==========================================
-// QUIZ ATTEMPT TYPES
-// ==========================================
+// =============  QUIZ ATTEMPT TYPES ======================
 
 export interface StartQuizAttemptResponse {
   attemptId: string;
@@ -110,15 +99,10 @@ interface ApiResponse<T> {
   data: T;
 }
 
-// ==========================================
-// QUIZ SERVICE
-// ==========================================
+// ============= QUIZ SERVICE ======================
 
 const quizService = {
-  /**
-   * Generate and persist a quiz.
-   * POST /quiz/generate
-   */
+
   generateQuiz: async (
     payload: GenerateQuizPayload
   ): Promise<GenerateQuizResponse> => {
@@ -157,10 +141,7 @@ const quizService = {
     return response.data.data;
   },
 
-  /**
-   * Submit and persist a quiz attempt.
-   * POST /quiz-attempts/:attemptId/submit
-   */
+
   submitAttempt: async (
     attemptId: string,
     payload: SubmitAttemptPayload

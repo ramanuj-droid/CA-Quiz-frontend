@@ -1,14 +1,8 @@
-
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
 
-import {
-  getMyProfile,
-  updateMyProfile,
-  type UserProfile,
-  type UpdateProfilePayload,
-} from "../service/profile.service";
+import { getMyProfile, updateMyProfile, type UserProfile, type UpdateProfilePayload,} from "../service/profile.service";
 
 interface UseProfileReturn {
   profile: UserProfile | null;
@@ -16,6 +10,7 @@ interface UseProfileReturn {
   updating: boolean;
   error: string | null;
   fetchProfile: () => Promise<void>;
+  refetch: () => Promise<void>;
   updateProfile: (
     payload: UpdateProfilePayload
   ) => Promise<UserProfile | null>;
@@ -27,7 +22,7 @@ export const useProfile = (): UseProfileReturn => {
   const [updating, setUpdating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchProfile = useCallback(async () => {
+  const fetchProfile = useCallback(async (): Promise<void> => {
     try {
       setLoading(true);
       setError(null);
@@ -47,7 +42,9 @@ export const useProfile = (): UseProfileReturn => {
   }, []);
 
   const updateProfile = useCallback(
-    async (payload: UpdateProfilePayload) => {
+    async (
+      payload: UpdateProfilePayload
+    ): Promise<UserProfile | null> => {
       try {
         setUpdating(true);
         setError(null);
@@ -55,7 +52,6 @@ export const useProfile = (): UseProfileReturn => {
         const updatedProfile = await updateMyProfile(payload);
 
         setProfile(updatedProfile);
-
         return updatedProfile;
       } catch (err: any) {
         setError(
@@ -73,7 +69,7 @@ export const useProfile = (): UseProfileReturn => {
   );
 
   useEffect(() => {
-    fetchProfile();
+    void fetchProfile();
   }, [fetchProfile]);
 
   return {
@@ -82,6 +78,7 @@ export const useProfile = (): UseProfileReturn => {
     updating,
     error,
     fetchProfile,
+    refetch: fetchProfile,
     updateProfile,
   };
 };

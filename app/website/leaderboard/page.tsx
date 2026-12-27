@@ -6,9 +6,7 @@ import LeaderboardHero from "./components/LeaderboardHero";
 import ExamSelector from "./components/ExamSelector";
 import LeaderboardPodium from "./components/LeaderboardPodium";
 import LeaderboardTable from "./components/LeaderboardTable";
-
-import type { LeaderboardPeriod } from "./services/leaderboard.service";
-
+import type { LeaderboardPeriod } from "./service/leaderboard.service";
 import "./leader.scss";
 
 export default function LeaderboardPage() {

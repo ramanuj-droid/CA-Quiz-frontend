@@ -1,7 +1,6 @@
-
 "use client";
 
-import { Check, X, CircleHelp } from "lucide-react";
+import { Check, X, CircleHelp, Lightbulb } from "lucide-react";
 
 import styles from "./QuestionSection.module.scss";
 
@@ -18,6 +17,8 @@ interface QuestionSectionProps {
   onSelectAnswer: (value: string) => void;
   answerSubmitted?: boolean;
   correctAnswer?: string;
+  explanation?: string;
+  isCorrect?: boolean;
 }
 
 export default function QuestionSection({
@@ -28,7 +29,12 @@ export default function QuestionSection({
   onSelectAnswer,
   answerSubmitted = false,
   correctAnswer,
+  explanation,
+  isCorrect,
 }: QuestionSectionProps) {
+  const wasCorrect =
+    isCorrect ?? selectedAnswer === correctAnswer;
+
   const getOptionClass = (value: string) => {
     if (!answerSubmitted) {
       return selectedAnswer === value ? styles.selected : "";
@@ -62,7 +68,7 @@ export default function QuestionSection({
 
         <span className={styles.instruction}>
           {answerSubmitted
-            ? selectedAnswer === correctAnswer
+            ? wasCorrect
               ? "Correct answer!"
               : "Incorrect answer"
             : selectedAnswer
@@ -118,6 +124,42 @@ export default function QuestionSection({
           );
         })}
       </div>
+
+      {/* Answer Feedback */}
+      {answerSubmitted && (
+        <div
+          className={`${styles.feedbackBox} ${
+            wasCorrect
+              ? styles.feedbackCorrect
+              : styles.feedbackIncorrect
+          }`}
+        >
+          <div className={styles.feedbackHeading}>
+            {wasCorrect ? (
+              <Check size={18} />
+            ) : (
+              <X size={18} />
+            )}
+
+            <strong>
+              {wasCorrect
+                ? "Well done! Correct answer."
+                : "Incorrect answer. Keep learning!"}
+            </strong>
+          </div>
+
+          {explanation && (
+            <div className={styles.explanation}>
+              <Lightbulb size={18} />
+
+              <div>
+                <strong>Explanation</strong>
+                <p>{explanation}</p>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </section>
   );
 }

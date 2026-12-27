@@ -2,7 +2,7 @@
 
 import {  Layers,  Trophy,  Landmark,  ClipboardList,  TrainFront,  MapPin,  ShieldCheck,GraduationCap,} from "lucide-react";
 
-import type { LeaderboardExam } from "../services/leaderboard.service";
+import type { LeaderboardExam } from "../service/leaderboard.service";
 
 import styles from "./ExamSelector.module.scss";
 

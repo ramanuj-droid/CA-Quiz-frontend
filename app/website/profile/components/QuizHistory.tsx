@@ -79,8 +79,14 @@ const getExamClass = (exam: string) => {
   return styles[label] || "";
 };
 
-const getQuizTitle = (attempt: QuizAttempt) => {
-  if (attempt.quiz && "title" in attempt.quiz && attempt.quiz.title) {
+
+const getQuizTitle = (attempt: QuizAttempt): string => {
+  if (
+    attempt.quiz &&
+    "title" in attempt.quiz &&
+    typeof attempt.quiz.title === "string" &&
+    attempt.quiz.title.trim()
+  ) {
     return attempt.quiz.title;
   }
 
@@ -88,6 +94,7 @@ const getQuizTitle = (attempt: QuizAttempt) => {
 
   return `${exam} Current Affairs Quiz`;
 };
+
 
 export default function QuizHistory() {
   const {

@@ -1,14 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Flame, ChevronLeft, ChevronRight, Search,} from "lucide-react";
+import {  Flame,ChevronLeft,  ChevronRight,  Search,} from "lucide-react";
 
 import { useLeaderboard } from "../hooks/useLeaderboard";
-import type { LeaderboardExam } from "../services/leaderboard.service";
+import type {
+  LeaderboardExam,
+  LeaderboardPeriod,
+} from "../service/leaderboard.service";
 
 import styles from "./LeaderboardTable.module.scss";
 
-interface LeaderboardTableProps { exam: string;}
+interface LeaderboardTableProps {
+  exam: string;
+  period: LeaderboardPeriod;
+}
+
 const PAGE_SIZE = 10;
 
 const EXAM_MAP: Record<string, LeaderboardExam> = {
@@ -23,13 +30,20 @@ const EXAM_MAP: Record<string, LeaderboardExam> = {
 };
 
 const getInitials = (name: string) =>
-  name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+  name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
 
 const formatNumber = (value: number) =>
   new Intl.NumberFormat("en-IN").format(value);
 
 export default function LeaderboardTable({
   exam,
+  period,
 }: LeaderboardTableProps) {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
@@ -37,23 +51,29 @@ export default function LeaderboardTable({
   const selectedExam =
     EXAM_MAP[exam.toLowerCase()] || "OVERALL";
 
-  const { rankings, pagination, loading,error,refetch,  } = useLeaderboard(
+  const {
+    rankings,
+    pagination,
+    loading,
+    error,
+    refetch,
+  } = useLeaderboard(
     selectedExam,
-    "all-time",
+    period,
     page,
     PAGE_SIZE,
     search
   );
 
-  // Reset pagination when the selected exam changes.
   useEffect(() => {
     setPage(1);
-  }, [exam]);
+  }, [exam, period]);
 
   const totalPages = Math.max(1, pagination?.totalPages || 1);
   const currentPage = Math.min(page, totalPages);
 
   const totalStudents = pagination?.totalStudents || 0;
+
   const startIndex =
     totalStudents > 0 ? (currentPage - 1) * PAGE_SIZE : 0;
 
@@ -187,7 +207,10 @@ export default function LeaderboardTable({
           {loading || totalStudents === 0 ? 0 : startIndex + 1}–
           {loading
             ? 0
-            : Math.min(startIndex + rankings.length, totalStudents)}{" "}
+            : Math.min(
+                startIndex + rankings.length,
+                totalStudents
+              )}{" "}
           of {loading ? 0 : totalStudents} students
         </span>
 
@@ -195,7 +218,9 @@ export default function LeaderboardTable({
           <button
             type="button"
             disabled={loading || currentPage <= 1}
-            onClick={() => setPage((prev) => Math.max(1, prev - 1))}
+            onClick={() =>
+              setPage((prev) => Math.max(1, prev - 1))
+            }
             aria-label="Previous page"
           >
             <ChevronLeft size={18} />
@@ -209,7 +234,9 @@ export default function LeaderboardTable({
             type="button"
             disabled={loading || currentPage >= totalPages}
             onClick={() =>
-              setPage((prev) => Math.min(totalPages, prev + 1))
+              setPage((prev) =>
+                Math.min(totalPages, prev + 1)
+              )
             }
             aria-label="Next page"
           >

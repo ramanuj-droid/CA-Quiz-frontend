@@ -3,7 +3,7 @@
 import { CalendarDays, TrendingUp } from "lucide-react";
 import { useMyRank, useTopThree,} from "../hooks/useLeaderboard";
 import { useAuth } from "../../../context/AuthContext";
-import type { LeaderboardExam, LeaderboardPeriod,} from "../services/leaderboard.service";
+import type {  LeaderboardExam,  LeaderboardPeriod,} from "../service/leaderboard.service";
 import styles from "./LeaderboardPodium.module.scss";
 
 interface LeaderboardPodiumProps {

@@ -1,34 +1,28 @@
-
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import {  getMyProfile,  type UserProfile,} from "../services/profile.service";
+interface UseProfileOptions {  enabled?: boolean;}
 
-import {
-  getMyProfile,
-  type UserProfile,
-} from "../services/profile.service";
-
-interface UseProfileOptions {
-  enabled?: boolean;
+export interface UseProfileReturn {
+  profile: UserProfile | null;
+  loading: boolean;
+  error: string | null;
+  refetch: () => Promise<void>;
 }
 
-export const useProfile = ({
-  enabled = true,
-}: UseProfileOptions = {}) => {
+export const useProfile = ({  enabled = true,
+}: UseProfileOptions = {}): UseProfileReturn => {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(enabled);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchProfile = useCallback(async () => {
-    if (!enabled) {
-      setLoading(false);
-      return;
-    }
+  const fetchProfile = useCallback(async (): Promise<void> => {
+    if (!enabled) { setLoading(false); return; }
 
     try {
       setLoading(true);
       setError(null);
-
       const data = await getMyProfile();
 
       setProfile(data);
@@ -42,14 +36,8 @@ export const useProfile = ({
     }
   }, [enabled]);
 
-  useEffect(() => {
-    fetchProfile();
-  }, [fetchProfile]);
+  useEffect(() => { void fetchProfile(); }, [fetchProfile]);
 
-  return {
-    profile,
-    loading,
-    error,
-    refetch: fetchProfile,
+  return { profile, loading, error, refetch: fetchProfile,
   };
 };
