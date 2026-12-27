@@ -15,8 +15,8 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: "CurrentAffairQuiz.com | Daily Current Affairs",
-    template: "%s | CurrentAffairQuiz.com",
+    default: "BharatAffairs.com | Daily Current Affairs",
+    template: "%s | BharatAffairs.com",
   },
   description:
     "Practice daily current affairs quizzes for UPSC, SSC, Banking, Railway and other competitive exams in India.",

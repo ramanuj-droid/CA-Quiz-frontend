@@ -72,7 +72,7 @@ export default function Header() {
 
           <div className={styles.logoContent}>
             <h1>
-              CurrentAffair<span>Quiz</span>.com
+              Bharat<span>Affairs</span>.com
             </h1>
             <p>Daily Current Affairs · Quiz · Practice</p>
           </div>
@@ -91,7 +91,7 @@ export default function Header() {
               fill="#ff8a26"
               color="#ff8a26"
             />
-            <span>7 Day Streak</span>
+            <span>0 Day Streak</span>
           </div>
 
           {/* Profile */}
