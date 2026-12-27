@@ -20,7 +20,9 @@ import {
 // ------------------------------------
 
 export const useLeaderboardOverview = () => {
-  const [overview, setOverview] = useState<LeaderboardOverview | null>(null);
+  const [overview, setOverview] =
+    useState<LeaderboardOverview | null>(null);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -60,6 +62,7 @@ export const useTopThree = (
   period: LeaderboardPeriod = "weekly"
 ) => {
   const [students, setStudents] = useState<LeaderboardStudent[]>([]);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -69,6 +72,7 @@ export const useTopThree = (
       setError(null);
 
       const data = await getTopThree({ exam, period });
+
       setStudents(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error("Top three leaderboard error:", err);
@@ -103,6 +107,7 @@ export const useLeaderboard = (
   search: string = ""
 ) => {
   const [rankings, setRankings] = useState<LeaderboardStudent[]>([]);
+
   const [pagination, setPagination] =
     useState<LeaderboardPagination | null>(null);
 
@@ -122,7 +127,10 @@ export const useLeaderboard = (
         search,
       });
 
-      setRankings(Array.isArray(data.rankings) ? data.rankings : []);
+      setRankings(
+        Array.isArray(data.rankings) ? data.rankings : []
+      );
+
       setPagination(data.pagination);
     } catch (err) {
       console.error("Leaderboard fetch error:", err);
@@ -154,16 +162,20 @@ export const useLeaderboard = (
 export const useMyRank = (
   exam: LeaderboardExam = "OVERALL",
   period: LeaderboardPeriod = "all-time",
-  enabled: boolean = true
+  enabled: boolean = false
 ) => {
-  const [myRank, setMyRank] = useState<LeaderboardStudent | null>(null);
+  const [myRank, setMyRank] =
+    useState<LeaderboardStudent | null>(null);
+
   const [loading, setLoading] = useState(enabled);
   const [error, setError] = useState<string | null>(null);
 
   const fetchMyRank = useCallback(async () => {
+    // Never request personal rank when disabled.
     if (!enabled) {
       setMyRank(null);
       setLoading(false);
+      setError(null);
       return;
     }
 
@@ -172,9 +184,11 @@ export const useMyRank = (
       setError(null);
 
       const data = await getMyRank({ exam, period });
+
       setMyRank(data);
     } catch (err) {
       console.error("My leaderboard rank error:", err);
+
       setMyRank(null);
       setError("Failed to load your rank.");
     } finally {
@@ -193,3 +207,5 @@ export const useMyRank = (
     refetch: fetchMyRank,
   };
 };
+ 
+export default useLeaderboard;

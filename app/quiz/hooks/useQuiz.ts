@@ -14,6 +14,7 @@ import quizService, {
 
 interface QuizState {
   quizId: string | null;
+  attemptId: string | null;
   exam: ExamType | null;
   questionCount: QuestionCount | null;
   questions: QuizQuestion[];
@@ -23,6 +24,7 @@ interface QuizState {
 
 const INITIAL_STATE: QuizState = {
   quizId: null,
+  attemptId: null,
   exam: null,
   questionCount: null,
   questions: [],
@@ -32,49 +34,76 @@ const INITIAL_STATE: QuizState = {
 
 export const useQuiz = () => {
   const [quizState, setQuizState] = useState<QuizState>(INITIAL_STATE);
+
   const [isGenerating, setIsGenerating] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCheckingAnswer, setIsCheckingAnswer] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   /**
-   * Generate a new quiz.
-   * Backend: POST /quiz/generate
+   * Generate quiz and automatically start a persistent attempt.
+   *
+   * 1. POST /quiz/generate
+   * 2. POST /quiz-attempts/start
    */
   const generateQuiz = useCallback(
     async (exam: ExamType, questionCount: QuestionCount) => {
       try {
         setIsGenerating(true);
         setError(null);
-
         setQuizState(INITIAL_STATE);
 
-        const response = await quizService.generateQuiz({
+        // Generate and persist quiz.
+        const generatedQuiz = await quizService.generateQuiz({
           exam,
           questionCount,
         });
 
-        const initialAnswers: Record<string, OptionValue | null> = {};
+        // Start persistent attempt.
+        const attempt = await quizService.startAttempt(
+          generatedQuiz.quizId
+        );
 
-        response.questions.forEach((question) => {
+        // Use question IDs returned by the attempt endpoint.
+        const questions: QuizQuestion[] = attempt.questions.map(
+          (question) => ({
+            questionId: question._id,
+            question: question.question,
+            options: question.options,
+            subject: question.subject,
+            difficulty: question.difficulty,
+          })
+        );
+
+        const initialAnswers: Record<
+          string,
+          OptionValue | null
+        > = {};
+
+        questions.forEach((question) => {
           initialAnswers[question.questionId] = null;
         });
 
         setQuizState({
-          quizId: response.quizId,
-          exam: response.exam,
-          questionCount: response.questionCount,
-          questions: response.questions,
+          quizId: generatedQuiz.quizId,
+          attemptId: attempt.attemptId,
+          exam: generatedQuiz.exam,
+          questionCount: generatedQuiz.questionCount,
+          questions,
           selectedAnswers: initialAnswers,
           result: null,
         });
 
-        return response;
+        return {
+          ...generatedQuiz,
+          questions,
+          attemptId: attempt.attemptId,
+        };
       } catch (err: unknown) {
         const message =
           err instanceof Error
             ? err.message
-            : "Unable to generate quiz. Please try again.";
+            : "Unable to generate and start quiz. Please try again.";
 
         setError(message);
         throw err;
@@ -91,7 +120,11 @@ export const useQuiz = () => {
   const selectAnswer = useCallback(
     (questionId: string, answer: OptionValue) => {
       setQuizState((previous) => {
-        if (!previous.questions.some((q) => q.questionId === questionId)) {
+        if (
+          !previous.questions.some(
+            (question) => question.questionId === questionId
+          )
+        ) {
           return previous;
         }
 
@@ -108,8 +141,7 @@ export const useQuiz = () => {
   );
 
   /**
-   * Check an answer using the backend.
-   * Backend: POST /quiz/check-answer
+   * Check an individual answer.
    */
   const checkAnswer = useCallback(
     async (
@@ -132,13 +164,11 @@ export const useQuiz = () => {
         setIsCheckingAnswer(true);
         setError(null);
 
-        const response = await quizService.checkAnswer({
+        return await quizService.checkAnswer({
           quizId: quizState.quizId,
           questionId,
           selectedAnswer,
         });
-
-        return response;
       } catch (err: unknown) {
         const message =
           err instanceof Error
@@ -159,7 +189,11 @@ export const useQuiz = () => {
    */
   const clearAnswer = useCallback((questionId: string) => {
     setQuizState((previous) => {
-      if (!previous.questions.some((q) => q.questionId === questionId)) {
+      if (
+        !previous.questions.some(
+          (question) => question.questionId === questionId
+        )
+      ) {
         return previous;
       }
 
@@ -174,13 +208,16 @@ export const useQuiz = () => {
   }, []);
 
   /**
-   * Submit quiz answers.
-   * Backend: POST /quiz/submit
+   * Submit and persist the quiz attempt.
+   *
+   * POST /quiz-attempts/:attemptId/submit
    */
   const submitQuiz = useCallback(async () => {
     try {
-      if (!quizState.quizId) {
-        throw new Error("No active quiz found. Please generate a quiz first.");
+      if (!quizState.quizId || !quizState.attemptId) {
+        throw new Error(
+          "No active quiz attempt found. Please generate a quiz first."
+        );
       }
 
       if (quizState.questions.length === 0) {
@@ -190,16 +227,22 @@ export const useQuiz = () => {
       setIsSubmitting(true);
       setError(null);
 
-      const answers = quizState.questions.map((question) => ({
-        questionId: question.questionId,
-        selectedAnswer:
-          quizState.selectedAnswers[question.questionId] ?? null,
-      }));
+      const answers = quizState.questions.map((question) => {
+        const selectedAnswer =
+          quizState.selectedAnswers[question.questionId];
 
-      const result = await quizService.submitQuiz({
-        quizId: quizState.quizId,
-        answers,
+        return {
+          questionId: question.questionId,
+          selectedAnswers: selectedAnswer
+            ? [selectedAnswer]
+            : [],
+        };
       });
+
+      const result = await quizService.submitAttempt(
+        quizState.attemptId,
+        { answers }
+      );
 
       setQuizState((previous) => ({
         ...previous,
@@ -221,7 +264,7 @@ export const useQuiz = () => {
   }, [quizState]);
 
   /**
-   * Reset the current quiz state.
+   * Reset current quiz.
    */
   const resetQuiz = useCallback(() => {
     setQuizState(INITIAL_STATE);
@@ -243,6 +286,7 @@ export const useQuiz = () => {
   return {
     // Quiz data
     quizId: quizState.quizId,
+    attemptId: quizState.attemptId,
     exam: quizState.exam,
     questionCount: quizState.questionCount,
     questions: quizState.questions,

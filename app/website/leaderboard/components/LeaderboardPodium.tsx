@@ -1,17 +1,9 @@
 "use client";
 
 import { CalendarDays, TrendingUp } from "lucide-react";
-
-import {
-  useMyRank,
-  useTopThree,
-} from "../hooks/useLeaderboard";
-
-import type {
-  LeaderboardExam,
-  LeaderboardPeriod,
-} from "../services/leaderboard.service";
-
+import { useMyRank, useTopThree,} from "../hooks/useLeaderboard";
+import { useAuth } from "../../../context/AuthContext";
+import type { LeaderboardExam, LeaderboardPeriod,} from "../services/leaderboard.service";
 import styles from "./LeaderboardPodium.module.scss";
 
 interface LeaderboardPodiumProps {
@@ -44,13 +36,7 @@ const formatPoints = (points: number) =>
   new Intl.NumberFormat("en-IN").format(points);
 
 const getInitials = (name: string) =>
-  name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase();
+  name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
 
 export default function LeaderboardPodium({
   exam,
@@ -60,19 +46,22 @@ export default function LeaderboardPodium({
   const selectedExam =
     EXAM_MAP[exam.toLowerCase()] || "OVERALL";
 
-  const {
-    students,
-    loading,
-    error,
-    refetch: refetchTopThree,
-  } = useTopThree(selectedExam, period);
+  // Existing authentication context.
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
 
+  const { students, loading, error, refetch: refetchTopThree, } = useTopThree(selectedExam, period);
+
+  // Only fetch personal rank after authentication is resolved.
   const {
     myRank,
     loading: myRankLoading,
     error: myRankError,
     refetch: refetchMyRank,
-  } = useMyRank(selectedExam, period);
+  } = useMyRank(
+    selectedExam,
+    period,
+    !authLoading && isAuthenticated
+  );
 
   // Podium order: second, first, third.
   const podiumOrder = [2, 1, 3];
@@ -85,7 +74,10 @@ export default function LeaderboardPodium({
 
   const handleRetry = () => {
     refetchTopThree();
-    refetchMyRank();
+
+    if (isAuthenticated) {
+      refetchMyRank();
+    }
   };
 
   return (
@@ -162,7 +154,17 @@ export default function LeaderboardPodium({
           {myRank ? getInitials(myRank.username) : "?"}
         </div>
 
-        {myRankLoading ? (
+        {authLoading ? (
+          <div className={styles.rankInfo}>
+            <span>Your Rank</span>
+            <strong>Checking session...</strong>
+          </div>
+        ) : !isAuthenticated ? (
+          <div className={styles.rankInfo}>
+            <span>Your Rank</span>
+            <strong>Login to see your rank</strong>
+          </div>
+        ) : myRankLoading ? (
           <div className={styles.rankInfo}>
             <span>Your Rank</span>
             <strong>Loading...</strong>
@@ -198,7 +200,7 @@ export default function LeaderboardPodium({
         )}
       </div>
 
-      {myRankError && (
+      {isAuthenticated && myRankError && (
         <button type="button" onClick={refetchMyRank}>
           Retry loading your rank
         </button>

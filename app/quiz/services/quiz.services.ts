@@ -14,7 +14,6 @@ export type ExamType =
   | "RAILWAY";
 
 export type QuestionCount = 5 | 10 | 20;
-
 export type OptionValue = "A" | "B" | "C" | "D";
 
 export interface QuizOption {
@@ -55,11 +54,30 @@ export interface CheckAnswerResponse {
   explanation: string;
 }
 
-export interface SubmitQuizPayload {
+// ==========================================
+// QUIZ ATTEMPT TYPES
+// ==========================================
+
+export interface StartQuizAttemptResponse {
+  attemptId: string;
   quizId: string;
+  exam: ExamType;
+  category: string;
+  totalQuestions: number;
+  startedAt: string;
+  questions: {
+    _id: string;
+    question: string;
+    options: QuizOption[];
+    subject: string;
+    difficulty: "EASY" | "MEDIUM" | "HARD";
+  }[];
+}
+
+export interface SubmitAttemptPayload {
   answers: {
     questionId: string;
-    selectedAnswer: OptionValue | null;
+    selectedAnswers: OptionValue[];
   }[];
 }
 
@@ -71,6 +89,19 @@ export interface QuizResult {
   unanswered: number;
   score: number;
   percentage: number;
+  timeTaken?: number;
+}
+
+interface SubmitAttemptResponse {
+  attemptId: string;
+  totalQuestions: number;
+  correctAnswers: number;
+  incorrectAnswers: number;
+  unanswered: number;
+  score: number;
+  accuracy: number;
+  timeTaken: number;
+  status: string;
 }
 
 interface ApiResponse<T> {
@@ -85,7 +116,7 @@ interface ApiResponse<T> {
 
 const quizService = {
   /**
-   * Generate a new public quiz.
+   * Generate and persist a quiz.
    * POST /quiz/generate
    */
   generateQuiz: async (
@@ -99,8 +130,22 @@ const quizService = {
   },
 
   /**
+   * Start a persistent quiz attempt.
+   * POST /quiz-attempts/start
+   */
+  startAttempt: async (
+    quizId: string
+  ): Promise<StartQuizAttemptResponse> => {
+    const response = await api.post<
+      ApiResponse<StartQuizAttemptResponse>
+    >("/quiz-attempts/start", { quizId });
+
+    return response.data.data;
+  },
+
+  /**
    * Check an individual answer.
-   * POST /quiz/check-answer
+   * Existing endpoint retained for compatibility.
    */
   checkAnswer: async (
     payload: CheckAnswerPayload
@@ -113,17 +158,30 @@ const quizService = {
   },
 
   /**
-   * Submit answers for an existing quiz.
-   * POST /quiz/submit
+   * Submit and persist a quiz attempt.
+   * POST /quiz-attempts/:attemptId/submit
    */
-  submitQuiz: async (
-    payload: SubmitQuizPayload
+  submitAttempt: async (
+    attemptId: string,
+    payload: SubmitAttemptPayload
   ): Promise<QuizResult> => {
     const response = await api.post<
-      ApiResponse<QuizResult>
-    >("/quiz/submit", payload);
+      ApiResponse<SubmitAttemptResponse>
+    >(`/quiz-attempts/${attemptId}/submit`, payload);
 
-    return response.data.data;
+    const result = response.data.data;
+
+    return {
+      totalQuestions: result.totalQuestions,
+      attempted:
+        result.correctAnswers + result.incorrectAnswers,
+      correct: result.correctAnswers,
+      wrong: result.incorrectAnswers,
+      unanswered: result.unanswered,
+      score: result.score,
+      percentage: result.accuracy,
+      timeTaken: result.timeTaken,
+    };
   },
 };
 
