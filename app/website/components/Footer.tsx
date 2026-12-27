@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import { Newspaper } from "lucide-react";
 
@@ -21,10 +20,10 @@ export default function Footer() {
         </p>
 
         <div className={styles.links}>
-          <Link href="/about">About</Link>
-          <Link href="/support">Support</Link>
-          <Link href="/privacy">Privacy</Link>
-          <Link href="/terms">Terms</Link>
+          <Link href="website/about">About</Link>
+          <Link href="website/support">Support</Link>
+          <Link href="website/privacy">Privacy</Link>
+          <Link href="website/terms">Terms</Link>
         </div>
 
         <div className={styles.copyright}>

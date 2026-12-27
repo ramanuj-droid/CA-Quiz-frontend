@@ -38,110 +38,462 @@
   }
 }
 
-// Exam Grid
+// Feature Grid
 
-.examGrid {
+.featureGrid {
   display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
-  gap: 11px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
 }
 
-.examCard {
+// Common Cards
+
+.featureCard {
+  position: relative;
   min-width: 0;
-  min-height: 56px;
-  padding: 8px 10px;
-
+  padding: 19px 21px;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
+  flex-direction: column;
+  overflow: hidden;
 
-  border: 1px solid #e0e2ef;
-  border-radius: 12px;
-
+  border: 1px solid #e4e1f2;
+  border-radius: 15px;
   background: #ffffff;
-  text-decoration: none;
-  color: #171a30;
 
-  transition: all 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
 
-  svg {
-    width: 24px;
-    height: 24px;
-    flex-shrink: 0;
+  h3 {
+    position: relative;
+    z-index: 1;
+    margin: 12px 0 6px;
+    color: #171a30;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+
+  p {
+    position: relative;
+    z-index: 1;
+    max-width: 480px;
+    margin: 0;
+    color: #626579;
+    font-size: 13px;
+    line-height: 1.65;
   }
 
   &:hover {
+    border-color: #c9b9f3;
+    box-shadow: 0 7px 20px rgba(64, 48, 125, 0.08);
     transform: translateY(-2px);
-    border-color: #b9a8f0;
-    box-shadow: 0 5px 13px rgba(64, 48, 125, 0.08);
   }
 }
 
-.examName {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+// Multiplayer
 
-  font-size: 13px;
+.multiplayer {
+  background: linear-gradient(
+    125deg,
+    #ffffff 0%,
+    #faf7ff 55%,
+    #f1eaff 100%
+  );
+  border-color: #ded3fa;
+}
+
+.multiplayerGlow {
+  position: absolute;
+  width: 190px;
+  height: 190px;
+  top: -105px;
+  right: -45px;
+  border-radius: 50%;
+  background: rgba(128, 80, 233, 0.09);
+  pointer-events: none;
+}
+
+.multiplayer::after {
+  content: "";
+  position: absolute;
+  width: 130px;
+  height: 130px;
+  right: -55px;
+  bottom: -75px;
+  border-radius: 50%;
+  border: 1px solid rgba(113, 75, 210, 0.13);
+  pointer-events: none;
+}
+
+// Leaderboard
+
+.leaderboard {
+  background: linear-gradient(
+    125deg,
+    #ffffff 0%,
+    #fffdf8 55%,
+    #fff6e8 100%
+  );
+  border-color: #eee2c9;
+}
+
+.leaderboard:hover {
+  border-color: #e6cb8e;
+}
+
+.leaderboardGlow {
+  position: absolute;
+  width: 190px;
+  height: 190px;
+  top: -110px;
+  right: -45px;
+  border-radius: 50%;
+  background: rgba(226, 169, 67, 0.12);
+  pointer-events: none;
+}
+
+.leaderboard::after {
+  content: "";
+  position: absolute;
+  width: 130px;
+  height: 130px;
+  right: -55px;
+  bottom: -75px;
+  border-radius: 50%;
+  border: 1px solid rgba(210, 163, 75, 0.17);
+  pointer-events: none;
+}
+
+// Top Row
+
+.cardTop {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cardIcon,
+.trophyIcon {
+  width: 43px;
+  height: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.cardIcon {
+  color: #ffffff;
+  background: linear-gradient(135deg, #9162f0, #5928d5);
+  box-shadow: 0 5px 12px rgba(99, 54, 216, 0.2);
+}
+
+.trophyIcon {
+  color: #ffffff;
+  background: linear-gradient(135deg, #f3bd55, #d18a20);
+  box-shadow: 0 5px 12px rgba(201, 144, 39, 0.22);
+}
+
+.comingSoon,
+.loginRequired {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 30px;
+  font-size: 10px;
   font-weight: 750;
   white-space: nowrap;
+}
 
-  small {
-    margin-top: 2px;
-    font-size: 9px;
-    font-weight: 600;
+.comingSoon {
+  color: #6942ce;
+  background: #f0eaff;
+  border: 1px solid #e4d9ff;
+}
+
+.loginRequired {
+  color: #98702c;
+  background: #fff5df;
+  border: 1px solid #f2e2bd;
+}
+
+// Multiplayer Title
+
+.multiplayerTitle {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+
+  h3 {
+    margin: 12px 0 6px;
   }
 }
 
-// Individual colors
-
-.upsc svg {
-  color: #4c5159;
+.battleTag {
+  margin-top: 5px;
+  padding: 4px 7px;
+  border-radius: 5px;
+  color: #7650c9;
+  background: #eee7ff;
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: 0.7px;
 }
 
-.ssc svg {
-  color: #bd313d;
+// Battle Preview
+
+.battlePreview {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  margin-top: 15px;
+  padding: 11px 15px;
+
+  border: 1px solid #e6def8;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.75);
 }
 
-.banking svg {
-  color: #1471b9;
+.battlePlayer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  span {
+    color: #42405b;
+    font-size: 11px;
+    font-weight: 750;
+  }
 }
 
-.railway svg {
-  color: #b72c35;
+.playerIcon {
+  width: 31px;
+  height: 31px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #7044d7;
+  background: #eee8ff;
+  border-radius: 50%;
 }
 
-.state svg {
-  color: #e39b19;
+.battlePlayer:last-child .playerIcon {
+  color: #a36a20;
+  background: #fff1d9;
 }
 
-.defence svg {
-  color: #bd8b26;
+.battleCenter {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
 }
 
-.teaching svg {
-  color: #5798d9;
+.battleLine {
+  flex: 1;
+  max-width: 25px;
+  height: 1px;
+  background: #c9b8f0;
 }
 
-.cuet svg {
-  color: #6540d9;
+.vsBadge {
+  width: 29px;
+  height: 29px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #ffffff;
+  background: linear-gradient(135deg, #9565f0, #5728d4);
+  font-size: 10px;
+  font-weight: 900;
+  box-shadow: 0 3px 8px rgba(99, 54, 216, 0.2);
 }
 
-.other svg {
-  color: #5935d3;
+// Leaderboard Preview
+
+.rankPreview {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+
+  margin-top: 15px;
+  padding: 10px 15px;
+
+  border: 1px solid #f0e4cb;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.rankTrophy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: #d59a32;
+
+  svg:nth-child(1) {
+    width: 18px;
+    height: 18px;
+  }
+
+  svg:nth-child(2) {
+    width: 32px;
+    height: 32px;
+    fill: #f5c66c;
+    stroke: #c58a25;
+  }
+
+  span {
+    color: #99702e;
+    font-size: 8px;
+    font-weight: 850;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+}
+
+.rankPodium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 7px;
+  height: 65px;
+}
+
+.rankPosition {
+  width: 45px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 3px;
+  padding-top: 7px;
+  border-radius: 7px 7px 3px 3px;
+
+  span {
+    font-size: 10px;
+    font-weight: 850;
+  }
+
+  svg {
+    width: 17px;
+    height: 17px;
+  }
+}
+
+.firstPlace {
+  height: 65px;
+  color: #a36b13;
+  background: #ffe7a9;
+  border: 1px solid #f0ce7e;
+}
+
+.secondPlace {
+  height: 49px;
+  color: #64748b;
+  background: #e9edf3;
+  border: 1px solid #d6dce5;
+}
+
+.thirdPlace {
+  height: 39px;
+  color: #a46c46;
+  background: #f5e3d7;
+  border: 1px solid #e9cdb9;
+}
+
+// Card Footer
+
+.cardFooter {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 17px;
+}
+
+.playerIcons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #6336d8;
+  font-size: 12px;
+  font-weight: 750;
+
+  svg {
+    flex-shrink: 0;
+  }
+}
+
+// Buttons
+
+.loginButton,
+.registerButton {
+  min-height: 37px;
+  padding: 8px 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 750;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.loginButton {
+  color: #ffffff;
+  background: linear-gradient(110deg, #8050e9, #5928d5);
+
+  &:hover {
+    box-shadow: 0 4px 12px rgba(99, 54, 216, 0.22);
+    transform: translateY(-1px);
+  }
+}
+
+.registerButton {
+  color: #6336d8;
+  background: #ffffff;
+  border: 1px solid #cbbaf6;
+
+  &:hover {
+    background: #f5f1ff;
+    border-color: #6336d8;
+  }
 }
 
 // Tablet
 
 @media (max-width: 1200px) {
-  .examGrid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 10px;
+  .featureGrid {
+    gap: 11px;
   }
 
-  .examCard {
-    min-height: 52px;
+  .featureCard {
+    padding: 17px;
   }
 }
 
@@ -165,29 +517,43 @@
     }
   }
 
-  .examGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+  .featureGrid {
+    grid-template-columns: 1fr;
+    gap: 10px;
   }
 
-  .examCard {
-    min-height: 45px;
-    padding: 7px;
-    gap: 6px;
-    border-radius: 10px;
+  .featureCard {
+    padding: 15px 16px;
+
+    h3 {
+      margin: 9px 0 5px;
+      font-size: 16px;
+    }
+
+    p {
+      font-size: 12px;
+      line-height: 1.55;
+    }
+  }
+
+  .cardIcon,
+  .trophyIcon {
+    width: 38px;
+    height: 38px;
 
     svg {
-      width: 19px;
-      height: 19px;
+      width: 22px;
+      height: 22px;
     }
   }
 
-  .examName {
-    font-size: 11px;
+  .cardFooter {
+    margin-top: 13px;
+  }
 
-    small {
-      font-size: 8px;
-    }
+  .battlePreview,
+  .rankPreview {
+    margin-top: 12px;
   }
 }
 
@@ -212,30 +578,142 @@
     }
   }
 
-  .examGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .featureGrid {
+    gap: 9px;
+  }
+
+  .featureCard {
+    padding: 13px 14px;
+    border-radius: 12px;
+
+    h3 {
+      font-size: 15px;
+    }
+
+    p {
+      font-size: 11px;
+      line-height: 1.55;
+    }
+  }
+
+  .cardIcon,
+  .trophyIcon {
+    width: 35px;
+    height: 35px;
+    border-radius: 10px;
+
+    svg {
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  .comingSoon,
+  .loginRequired {
+    padding: 5px 8px;
+    font-size: 9px;
+  }
+
+  .battleTag {
+    font-size: 7px;
+  }
+
+  .battlePreview {
+    margin-top: 11px;
+    padding: 9px 10px;
     gap: 7px;
   }
 
-  .examCard {
-    min-height: 42px;
-    padding: 6px 9px;
-    justify-content: flex-start;
-    gap: 8px;
-    border-radius: 9px;
+  .battlePlayer {
+    gap: 5px;
 
-    svg {
-      width: 18px;
-      height: 18px;
+    span {
+      font-size: 10px;
     }
   }
 
-  .examName {
-    font-size: 11px;
+  .playerIcon {
+    width: 28px;
+    height: 28px;
 
-    small {
-      font-size: 8px;
+    svg {
+      width: 16px;
+      height: 16px;
     }
+  }
+
+  .battleCenter {
+    gap: 4px;
+  }
+
+  .vsBadge {
+    width: 25px;
+    height: 25px;
+    font-size: 9px;
+  }
+
+  .rankPreview {
+    margin-top: 11px;
+    padding: 9px 10px;
+    gap: 9px;
+  }
+
+  .rankTrophy {
+    svg:nth-child(2) {
+      width: 27px;
+      height: 27px;
+    }
+
+    span {
+      font-size: 7px;
+    }
+  }
+
+  .rankPodium {
+    height: 57px;
+    gap: 5px;
+  }
+
+  .rankPosition {
+    width: 38px;
+    gap: 2px;
+
+    span {
+      font-size: 9px;
+    }
+
+    svg {
+      width: 15px;
+      height: 15px;
+    }
+  }
+
+  .firstPlace {
+    height: 57px;
+  }
+
+  .secondPlace {
+    height: 44px;
+  }
+
+  .thirdPlace {
+    height: 35px;
+  }
+
+  .cardFooter {
+    margin-top: 11px;
+    gap: 8px;
+  }
+
+  .playerIcons {
+    font-size: 11px;
+  }
+
+  .loginButton,
+  .registerButton {
+    min-height: 34px;
+    padding: 7px 13px;
+    font-size: 11px;
   }
 }
 
@@ -246,22 +724,43 @@
     padding: 11px 9px 14px;
   }
 
-  .examGrid {
-    gap: 6px;
-  }
+  .featureCard {
+    padding: 12px;
 
-  .examCard {
-    min-height: 39px;
-    padding: 5px 7px;
-    gap: 6px;
+    h3 {
+      font-size: 14px;
+    }
 
-    svg {
-      width: 16px;
-      height: 16px;
+    p {
+      font-size: 10.5px;
     }
   }
 
-  .examName {
+  .comingSoon,
+  .loginRequired {
+    font-size: 8px;
+    padding: 5px 7px;
+  }
+
+  .battlePreview {
+    padding: 8px;
+  }
+
+  .battlePlayer span {
+    font-size: 9px;
+  }
+
+  .rankPreview {
+    padding: 8px;
+  }
+
+  .rankPosition {
+    width: 34px;
+  }
+
+  .loginButton,
+  .registerButton {
+    padding: 7px 10px;
     font-size: 10px;
   }
 }
